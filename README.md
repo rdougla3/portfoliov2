@@ -6,7 +6,7 @@ An interactive Analog / HDZero FPV × Hardware Lab portfolio featuring professio
 
 ## Workbenches & Features
 
-- **LangGraph Agentic Researcher (`/projects/research-agent/`):** Multi-round web search, gap synthesis, APA7 report generation, and deterministic + LLM claim-level citation verification running natively on Cloudflare Workers + Vertex AI + Tavily. Includes 4 free Flight-Recorder demo replays plus pass-gated live SSE execution.
+- **Research Verifier Agent (`/projects/research-agent/`):** Multi-round web search, gap synthesis, APA7 report generation, and deterministic + LLM claim-level citation verification running natively on Cloudflare Workers + Vertex AI + Tavily. Includes 4 free Flight-Recorder demo replays plus pass-gated live SSE execution.
 - **Collision Lab (`/projects/collision-lab/`):** Interactive LiDAR steering preview and airlock to a full-stack TypeScript + Python/PyTorch robotics simulator.
 - **GAN MNIST Latent Synthesizer (`/projects/gan-mnist/`):** A 2.45M-parameter PyTorch generator reconstructed in `Float32Array` tensors (~2ms/pass) for 60fps `slerp` latent-space drift and 2D subspace scrubbing.
 - **Mutation Binary Fuzzer (`/projects/binary-fuzzer/`):** Deterministic `XorShift32` binary mutator with speed throttling, single-step inspection, byte heatmaps, and `SIGSEGV` crash reproduction artifacts.

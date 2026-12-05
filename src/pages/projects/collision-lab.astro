@@ -8,7 +8,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 >
   <a class="back" href="/projects/">← All projects</a>
   <div class="page-heading clab-page-head" data-hud-reveal>
-    <p class="eyebrow">CAM 02 // PYTORCH · TYPESCRIPT · DETERMINISTIC ROBOTICS</p>
+    <p class="eyebrow">CH 02 // PYTORCH · TYPESCRIPT · DETERMINISTIC ROBOTICS</p>
     <h1 transition:name="proj-title-collision-lab">Collision Lab</h1>
     <p class="lead">
       Run a trained collision predictor to steer through an editable obstacle arena, or switch to the training pipeline
@@ -18,12 +18,12 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
   <article class="project-content">
     <section
-      class="clab-shell"
+      class="hw-panel clab-shell"
       data-collision-workbench
       transition:name="proj-frame-collision-lab"
       aria-label="Collision Lab interactive workbench"
     >
-      <!-- Calm Instrument Top Bar: Mode Switch + Source Link -->
+      <!-- Clean Instrument Header (No Hazard Stripes) -->
       <header class="clab-topbar">
         <div class="clab-topbar-title">
           <span class="clab-kicker">SIMULATOR &amp; NEURAL WORKBENCH</span>
@@ -33,27 +33,27 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
         </div>
 
         <div class="clab-topbar-right">
-          <nav class="clab-mode-tabs" aria-label="Experiment mode">
-            <button id="mode-test" type="button" aria-pressed="false">Steer (Test)</button>
-            <button id="mode-train" type="button" class="primary" aria-pressed="true">Train (1 · 2 · 3)</button>
+          <nav class="vtx-switch clab-mode-tabs" aria-label="Experiment mode">
+            <button id="mode-test" type="button" aria-pressed="false">STEER // TEST</button>
+            <button id="mode-train" type="button" class="primary" aria-pressed="true">TRAIN // 1·2·3</button>
           </nav>
           <a
-            class="clab-source-link"
+            class="osd-badge clab-source-link"
             href="https://github.com/rdougla3/collision-lab"
             target="_blank"
             rel="noopener noreferrer"
           >
-            GitHub ↗
+            GITHUB ↗
           </a>
         </div>
       </header>
 
-      <!-- Main 2-Column Workbench: Arena Left, Focused Controls Right -->
+      <!-- Main 2-Column Workbench: Arena Left, Tactical Control Rail Right -->
       <div class="clab-layout">
         <section class="arena" aria-label="Robot simulation">
           <div class="viewport-toolbar">
             <div class="control-group playback-group">
-              <span class="group-label">Playback</span>
+              <span class="group-label">PLAYBACK</span>
               <div class="playback" role="group" aria-label="Simulation playback">
                 <button id="play" type="button" class="primary">Run</button>
                 <button id="step" type="button" class="icon-button" aria-label="Advance one physics step" title="Step">
@@ -75,7 +75,8 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
                 </button>
                 <div class="speed-control">
                   <label for="speed">
-                    Speed <output id="speed-value">1×</output>
+                    <span>SPEED</span>
+                    <output id="speed-value">1×</output>
                   </label>
                   <input id="speed" type="range" min="1" max="20" value="1" />
                 </div>
@@ -83,7 +84,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
             </div>
 
             <div class="control-group layout-group">
-              <span class="group-label">Arena layout</span>
+              <span class="group-label">ARENA GEOMETRY</span>
               <div class="arena-tools" role="group" aria-label="Edit arena">
                 <button
                   id="edit-select"
@@ -92,10 +93,10 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
                   aria-pressed="true"
                   title="Select and move obstacles or the goal"
                 >
-                  Select
+                  SELECT
                 </button>
-                <button id="add-wall" type="button" aria-pressed="false" title="Add wall">+ Wall</button>
-                <button id="add-post" type="button" aria-pressed="false" title="Add round obstacle">+ Post</button>
+                <button id="add-wall" type="button" aria-pressed="false" title="Add wall">+ WALL</button>
+                <button id="add-post" type="button" aria-pressed="false" title="Add round obstacle">+ POST</button>
                 <button
                   id="delete-obstacle"
                   type="button"
@@ -111,7 +112,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
                 <details class="layout-menu">
                   <summary aria-label="More layout options" title="More layout options">⋯</summary>
                   <div class="layout-popover">
-                    <button id="reset-layout" type="button">Reset layout</button>
+                    <button id="reset-layout" type="button">Reset Default Layout</button>
                     <p class="clab-hint">
                       Drag to move. Select an obstacle to reveal resize handles. Editing pauses the simulation.
                     </p>
@@ -131,6 +132,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
             >
               Your browser needs Canvas support to display this simulation.
             </canvas>
+            <span class="osd-text arena-crt-tag">ARENA // 1080×900 LIDAR</span>
             <p id="editor-hint" class="editor-hint" role="status" hidden></p>
           </div>
 
@@ -142,15 +144,15 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
                 <span id="run-status">Paused</span>
               </span>
               <details class="observation-details">
-                <summary>Episode details</summary>
+                <summary>EPISODE TELEMETRY</summary>
                 <div class="observation-popover">
                   <dl>
                     <div>
-                      <dt>Episode</dt>
+                      <dt>EPISODE</dt>
                       <dd id="episode">—</dd>
                     </div>
                     <div>
-                      <dt>Goal timeouts</dt>
+                      <dt>GOAL TIMEOUTS</dt>
                       <dd id="timeouts">0</dd>
                     </div>
                   </dl>
@@ -159,37 +161,37 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
             </div>
 
             <dl class="live-stats" aria-label="Live observation">
-              <div>
-                <dt>Time</dt>
+              <div class="stat-cell">
+                <dt>TIME</dt>
                 <dd id="time">—</dd>
               </div>
-              <div>
-                <dt>Steering</dt>
+              <div class="stat-cell">
+                <dt>STEERING</dt>
                 <dd id="action">—</dd>
               </div>
-              <div>
-                <dt>Collisions</dt>
+              <div class="stat-cell">
+                <dt>COLLISIONS</dt>
                 <dd id="collisions">0</dd>
               </div>
-              <div class="test-stat" hidden>
-                <dt>Goals reached</dt>
+              <div class="stat-cell test-stat" hidden>
+                <dt>GOALS REACHED</dt>
                 <dd id="goals">0</dd>
               </div>
-              <div class="train-stat">
-                <dt>Episodes done</dt>
+              <div class="stat-cell train-stat">
+                <dt>EPISODES DONE</dt>
                 <dd id="completed">0</dd>
               </div>
             </dl>
 
             <div class="readings-legend">
               <div class="sensor-row">
-                <span>Rays · L → R</span>
+                <span>RAYS · L → R</span>
                 <div id="sensors" class="sensors" aria-label="Distance sensor readings from left to right"></div>
               </div>
               <div class="legend" aria-label="Arena legend">
-                <span><b class="sensor-key"></b>Sensors</span>
-                <span><b class="velocity-key"></b>Velocity</span>
-                <span><b class="control-key"></b>Force</span>
+                <span><b class="sensor-key"></b>SENSORS</span>
+                <span><b class="velocity-key"></b>VELOCITY</span>
+                <span><b class="control-key"></b>FORCE</span>
               </div>
             </div>
 
@@ -198,70 +200,70 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
         </section>
 
         <aside class="workspace" aria-label="Experiment controls">
-          <!-- TRAIN MODE: Guided 1 -> 2 -> 3 Pipeline (only active stage visible) -->
+          <!-- TRAIN MODE: Guided 01 -> 02 -> 03 Pipeline -->
           <section id="train-tools" class="workflow" aria-label="Training workflow">
-            <nav class="workflow-tabs" aria-label="Training stage">
+            <nav class="vtx-switch workflow-tabs" aria-label="Training stage">
               <button id="stage-collect" type="button" class="active" aria-pressed="true" aria-controls="collect-panel">
-                1 · Collect
+                01 · COLLECT
               </button>
               <button id="stage-dataset" type="button" aria-pressed="false" aria-controls="dataset-panel">
-                2 · Balance
+                02 · BALANCE
               </button>
               <button id="stage-network" type="button" aria-pressed="false" aria-controls="network-panel">
-                3 · Train
+                03 · TRAIN
               </button>
             </nav>
 
             <section id="collect-panel" class="panel stage-panel">
-              <h2>Collect random walks</h2>
-              <p class="clab-hint clab-sub">
-                Record trajectories through your current arena layout at full server speed.
+              <h2 class="panel-kicker">01 // COLLECT RANDOM WALKS</h2>
+              <p class="clab-callout">
+                Record trajectories through your current arena geometry at full server speed.
               </p>
               <div class="field-pair">
                 <div>
-                  <label for="collect-episodes">Episodes</label>
+                  <label for="collect-episodes">EPISODES</label>
                   <input id="collect-episodes" type="number" min="10" max="100000" value="1000" />
                 </div>
                 <div>
-                  <label for="collect-actions">Actions / episode</label>
+                  <label for="collect-actions">ACTIONS / EPISODE</label>
                   <input id="collect-actions" type="number" min="1" max="1000" value="50" />
                 </div>
               </div>
-              <button id="collect-data" type="button" class="primary job-start">Collect dataset</button>
+              <button id="collect-data" type="button" class="primary job-start">Collect Dataset</button>
               <p class="clab-hint">
-                Decisions every 0.1 s · labels predict collision over a 1.0 s held-force horizon.
+                0.1 s step interval · labels predict collision over a 1.0 s held-force horizon.
               </p>
             </section>
 
             <section id="dataset-panel" class="panel stage-panel" hidden>
-              <h2>Select &amp; balance targets</h2>
-              <label for="dataset">Dataset</label>
+              <h2 class="panel-kicker">02 // SELECT &amp; BALANCE TARGETS</h2>
+              <label for="dataset">DATASET</label>
               <select id="dataset">
                 <option value="">No datasets yet</option>
               </select>
-              <p id="dataset-summary" class="clab-hint">Collect a run with at least 10 episodes.</p>
+              <p id="dataset-summary" class="clab-callout">Collect a run with at least 10 episodes.</p>
 
-              <label for="balance-fraction">Target collision fraction</label>
+              <label for="balance-fraction">TARGET COLLISION FRACTION</label>
               <div class="inline-field">
                 <input id="balance-fraction" type="number" min="0.01" max="1" step="0.01" value="0.5" />
                 <button id="balance-data" type="button" class="job-start">Balance</button>
               </div>
 
-              <label for="balance-plan">Training targets</label>
+              <label for="balance-plan">TRAINING TARGETS</label>
               <select id="balance-plan">
                 <option value="">All training examples</option>
               </select>
 
-              <button id="continue-network" type="button" class="primary">Next: Configure network →</button>
+              <button id="continue-network" type="button" class="primary">Next: Configure Network →</button>
             </section>
 
             <section id="network-panel" class="panel stage-panel" hidden>
-              <h2>Train collision predictor</h2>
-              <p id="training-source" class="clab-hint clab-sub">Choose a dataset in step 2.</p>
+              <h2 class="panel-kicker">03 // TRAIN COLLISION PREDICTOR</h2>
+              <p id="training-source" class="clab-callout">Choose a dataset in step 2.</p>
 
               <div class="field-pair">
                 <div>
-                  <label for="network-kind">Architecture</label>
+                  <label for="network-kind">ARCHITECTURE</label>
                   <select id="network-kind">
                     <option value="feedforward">Feedforward</option>
                     <option value="rnn">RNN (tanh)</option>
@@ -269,7 +271,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
                   </select>
                 </div>
                 <div>
-                  <label for="hidden-widths">Hidden widths</label>
+                  <label for="hidden-widths">HIDDEN WIDTHS</label>
                   <input id="hidden-widths" value="32,16" aria-describedby="dimension-help" />
                 </div>
               </div>
@@ -277,76 +279,76 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
               <div id="recurrent-settings" class="field-pair" hidden>
                 <div>
-                  <label for="recurrent-layers">Recurrent layers</label>
+                  <label for="recurrent-layers">RECURRENT LAYERS</label>
                   <input id="recurrent-layers" type="number" min="1" max="4" value="1" />
                 </div>
                 <div>
-                  <label for="history-length">History length</label>
+                  <label for="history-length">HISTORY LENGTH</label>
                   <input id="history-length" type="number" min="1" max="256" value="8" />
                 </div>
               </div>
 
               <div class="field-pair">
                 <div>
-                  <label for="epochs">Epochs</label>
+                  <label for="epochs">EPOCHS</label>
                   <input id="epochs" type="number" min="1" max="1000" value="30" />
                 </div>
                 <div>
-                  <label for="batch-size">Batch size</label>
+                  <label for="batch-size">BATCH SIZE</label>
                   <input id="batch-size" type="number" min="1" max="4096" value="64" />
                 </div>
               </div>
 
-              <label for="learning-rate">Learning rate</label>
+              <label for="learning-rate">LEARNING RATE</label>
               <input id="learning-rate" type="number" min="0.000001" step="0.0001" value="0.001" />
 
               <details class="clab-details">
-                <summary>Advanced hyperparameters</summary>
+                <summary>ADVANCED HYPERPARAMETERS</summary>
                 <div class="clab-details-body">
-                  <label for="optimizer">Optimizer</label>
+                  <label for="optimizer">OPTIMIZER</label>
                   <select id="optimizer">
                     <option value="adam">Adam</option>
                     <option value="sgd">SGD</option>
                   </select>
                   <div class="field-pair">
                     <div>
-                      <label for="patience">Patience</label>
+                      <label for="patience">PATIENCE</label>
                       <input id="patience" type="number" min="1" value="8" />
                     </div>
                     <div>
-                      <label for="threshold">Collision cutoff</label>
+                      <label for="threshold">COLLISION CUTOFF</label>
                       <input id="threshold" type="number" min="0.01" max="0.99" step="0.01" value="0.25" />
                     </div>
                   </div>
-                  <label for="weight-decay">Weight decay</label>
+                  <label for="weight-decay">WEIGHT DECAY</label>
                   <input id="weight-decay" type="number" min="0" step="0.0001" value="0" />
                 </div>
               </details>
 
-              <button id="train-model" type="button" class="primary job-start">Train model</button>
-              <p class="clab-hint">Saves the checkpoint with the lowest validation loss.</p>
+              <button id="train-model" type="button" class="primary job-start">Train Model</button>
+              <p class="clab-hint">Retains the checkpoint with lowest validation BCE loss.</p>
             </section>
           </section>
 
           <!-- TEST MODE: Immediate Model Steering & 1s Collision Horizon -->
           <section id="test-tools" class="workflow" aria-label="Testing workflow" hidden>
             <section class="panel">
-              <h2>Active steering policy</h2>
-              <label for="saved-model">Saved model</label>
+              <h2 class="panel-kicker">ACTIVE STEERING POLICY</h2>
+              <label for="saved-model">SAVED MODEL</label>
               <select id="saved-model">
                 <option value="">No models yet</option>
               </select>
-              <button id="load-model" type="button" class="primary" disabled>Load selected model</button>
-              <p id="model-summary" class="clab-hint">Load a model, press Run, and drag the goal reticle.</p>
+              <button id="load-model" type="button" class="primary" disabled>Load Selected Model</button>
+              <p id="model-summary" class="clab-callout">Load a model, press Run, and drag the goal reticle.</p>
 
               <details class="clab-details">
-                <summary>Model files &amp; evaluation metrics</summary>
+                <summary>MODEL FILES &amp; EVALUATION METRICS</summary>
                 <div class="clab-details-body">
-                  <label for="model-file">Import model (.json)</label>
+                  <label for="model-file">IMPORT MODEL (.JSON)</label>
                   <input id="model-file" type="file" accept=".json,application/json" />
                   <div class="library-buttons">
                     <button id="export-model" type="button" disabled>Export JSON</button>
-                    <button id="delete-model" type="button" disabled>Delete local</button>
+                    <button id="delete-model" type="button" disabled>Delete Local</button>
                   </div>
                   <p id="model-metrics" class="clab-hint">Training and held-out metrics will appear here.</p>
                 </div>
@@ -354,37 +356,38 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
             </section>
 
             <section class="panel scores-panel">
-              <h2>
-                Collision risk by steering angle <span>1.0 s horizon</span>
-              </h2>
+              <div class="scores-head">
+                <h2 class="panel-kicker">COLLISION RISK BY ARC</h2>
+                <span class="osd-badge">1.0S HORIZON</span>
+              </div>
               <div id="action-scores" class="action-scores"></div>
-              <p id="decision-reason" class="clab-hint">Press Run to evaluate candidate steering arcs.</p>
+              <p id="decision-reason" class="clab-callout">Press Run to evaluate candidate steering arcs.</p>
             </section>
           </section>
 
           <!-- Compact Footer Utilities: Server Job Status + Local Storage -->
           <section class="job-panel" aria-label="Job progress">
             <div class="job-heading">
-              <span class="job-kicker">WORKER</span>
+              <span class="osd-badge job-kicker">WORKER</span>
               <span id="job-status" class="job-status-text" aria-live="polite">Connecting…</span>
               <button id="cancel-job" type="button" disabled>Cancel</button>
               <button id="refresh-artifacts" type="button" title="Refresh datasets and models">Sync</button>
             </div>
             <p id="workflow-error" role="alert"></p>
             <details class="clab-details">
-              <summary>Server job log</summary>
+              <summary>SERVER JOB LOG</summary>
               <pre id="job-log" tabindex="0" aria-label="Job output">Collection and training progress will appear here.</pre>
             </details>
           </section>
 
           <details class="storage-note clab-details">
-            <summary>Browser storage &amp; shared baseline</summary>
+            <summary>BROWSER STORAGE &amp; SHARED BASELINE</summary>
             <div class="clab-details-body">
               <p class="clab-hint">
                 Includes a shared 10,000-episode baseline dataset and trained Feedforward (32×16) model. Custom arenas,
-                datasets, and trained models stay in your browser (IndexedDB / localStorage).
+                datasets, and trained models persist locally in this browser.
               </p>
-              <button id="clear-artifacts" type="button">Clear local artifacts</button>
+              <button id="clear-artifacts" type="button">Clear Local Artifacts</button>
               <p id="storage-status" class="clab-hint" role="status" aria-live="polite"></p>
             </div>
           </details>
@@ -410,13 +413,51 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
       }
     }
 
+    /**
+     * Remaps Collision Lab's hardcoded 2D canvas hex colors onto our Night-Cam Phosphor / Tactical OSD palette
+     * without requiring any changes to the upstream /modules/browser.js bundle.
+     */
+    function installTacticalCanvasTheme(canvas: HTMLCanvasElement): void {
+      const ctx = canvas.getContext('2d');
+      if (!ctx || (ctx as unknown as { __fpvThemed?: boolean }).__fpvThemed) return;
+      (ctx as unknown as { __fpvThemed?: boolean }).__fpvThemed = true;
+
+      const PALETTE_MAP: Record<string, string> = {
+        '#17211b': '#040906', // Arena ground & heading tick -> obsidian CRT void (matches GAN MNIST)
+        '#101715': '#040906', // Resize handle inner fill
+        '#243328': 'rgba(166, 255, 77, 0.08)', // World grid -> crisp phosphor gridlines
+        '#87988b': '#274733', // Obstacles & boundary walls -> deep tactical phosphor-olive
+        '#bbec9a': '#a6ff4d', // LiDAR sensor rays & active trail -> Night-Cam Phosphor
+        '#547b5e': 'rgba(0, 255, 136, 0.38)', // Historical episode path -> emerald trace
+        '#ffc878': '#ffb020', // Goal reticle & obstacle handles -> Betaflight Amber
+        '#ffb66d': '#ffb020', // Velocity vector -> Betaflight Amber
+        '#8bbcff': '#38e8ff', // Force vector -> HUD Cyan
+        '#ff8e78': '#ff2a4b', // Collision impact -> Failsafe Crimson
+        '#e8ede9': '#f2f7f4', // Robot chassis -> OSD White
+      };
+
+      for (const prop of ['fillStyle', 'strokeStyle'] as const) {
+        const desc = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, prop);
+        if (desc?.set && desc?.get) {
+          Object.defineProperty(ctx, prop, {
+            configurable: true,
+            get() {
+              return desc.get!.call(this);
+            },
+            set(value: unknown) {
+              const mapped = typeof value === 'string' ? (PALETTE_MAP[value.toLowerCase()] ?? value) : value;
+              desc.set!.call(this, mapped);
+            },
+          });
+        }
+      }
+    }
+
     async function bootCollisionLab() {
       const root = document.querySelector<HTMLElement>('[data-collision-workbench]');
       const canvas = document.getElementById('world') as HTMLCanvasElement | null;
       if (!root || !canvas) return;
 
-      // /modules/browser.js executes top-level bindings once per document lifetime.
-      // If returning to this route via an Astro client transition, reload cleanly so listeners bind fresh.
       if (window.__COLLISION_LAB_BOOTED__ && canvas.dataset.labReady !== 'true') {
         window.location.reload();
         return;
@@ -426,7 +467,8 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
       canvas.dataset.labReady = 'true';
       window.__COLLISION_LAB_BOOTED__ = true;
 
-      // Track whether the visitor manually chose a mode before the shared model finishes auto-loading.
+      installTacticalCanvasTheme(canvas);
+
       let userPickedMode = false;
       const btnTrain = document.getElementById('mode-train');
       const btnTest = document.getElementById('mode-test');
@@ -437,8 +479,6 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
         userPickedMode = true;
       });
 
-      // Default into Steer (Test) mode as soon as the shared baseline model auto-loads so visitors
-      // immediately get goal-seeking steering without 3-step form clutter on arrival.
       document.addEventListener(
         'lab:model',
         () => {
@@ -449,7 +489,6 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
         { once: true },
       );
 
-      // Pause simulation cleanly if navigating away via Astro View Transitions.
       document.addEventListener(
         'astro:before-swap',
         () => {
@@ -462,7 +501,6 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
       );
 
       try {
-        // Dynamic runtime path served via Worker proxy from the Collision Lab backend
         const runtimePath = '/modules/browser.js';
         await import(/* @vite-ignore */ runtimePath);
       } catch {
@@ -486,83 +524,95 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     padding-bottom: 14px;
   }
 
-  /* Calm, solid dark chassis so the animated background WebGL grid never bleeds behind controls */
+  /* Chamfered Tactical Hardware Chassis matching GAN MNIST / Fuzzer / Steg */
   .clab-shell {
-    margin: 12px 0 36px;
-    background: #08100c;
-    border: 1px solid rgba(166, 255, 77, 0.24);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+    margin: 16px 0 36px;
+    padding: 0;
+    background: rgba(7, 13, 10, 0.96);
     overflow: hidden;
   }
 
-  /* Reset global chamfered/uppercase/glowing button rules inside the complex lab UI to keep visual noise low */
+  /* Tactical Mechanical Buttons inside Collision Lab (crisp chamfers, Chakra Petch uppercase, zero rounded corners) */
   .clab-shell :global(button) {
-    clip-path: none;
-    box-shadow: none;
+    border-radius: 0;
+    clip-path: var(--chamfer-xs);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    min-height: 36px;
+    padding: 6px 12px;
+    background: var(--panel-elevated);
+    border: 1px solid var(--line-strong);
+    color: var(--osd-white);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.65);
     transform: none;
-    text-transform: none;
-    letter-spacing: 0.01em;
-    font-family: var(--font-body);
-    font-size: 0.8rem;
-    font-weight: 500;
-    min-height: 34px;
-    padding: 6px 11px;
-    border-radius: 3px;
-    background: #0f1a14;
-    border: 1px solid rgba(166, 255, 77, 0.22);
-    color: #dce8e0;
-    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
   }
 
   .clab-shell :global(button:hover:not(:disabled)) {
+    background: var(--panel-hover);
+    border-color: var(--phosphor);
+    color: var(--phosphor-bright);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.65), 0 0 12px rgba(166, 255, 77, 0.18);
     transform: none;
-    box-shadow: none;
-    background: #16261d;
-    border-color: rgba(166, 255, 77, 0.52);
-    color: #f2f7f4;
   }
 
   .clab-shell :global(button.primary) {
     background: var(--phosphor);
-    border-color: var(--phosphor);
-    color: #061208;
-    font-weight: 650;
+    border-color: var(--phosphor-bright);
+    color: #061108;
+    font-weight: 700;
+    text-shadow: none;
   }
 
   .clab-shell :global(button.primary:hover:not(:disabled)) {
-    background: #beff75;
-    border-color: #beff75;
-    color: #040d06;
-    box-shadow: none;
+    background: var(--phosphor-bright);
+    border-color: var(--phosphor-bright);
+    color: #040b05;
+    box-shadow: 0 0 18px rgba(166, 255, 77, 0.35);
   }
 
+  /* Avoid muddy olive when a .primary button is disabled (e.g. "Model loaded" active indicator) */
   .clab-shell :global(button:disabled) {
-    opacity: 0.4;
+    opacity: 0.45;
+    background: var(--void-deep);
+    border-color: var(--line);
+    color: var(--muted);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .clab-shell :global(#load-model:disabled) {
+    opacity: 1;
+    background: rgba(166, 255, 77, 0.08);
+    border-color: rgba(166, 255, 77, 0.38);
+    color: var(--phosphor);
     cursor: default;
   }
 
-  /* Top Instrument Bar */
+  /* Clean Instrument Header Bar (Kept per design direction — no diagonal stripes) */
   .clab-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
-    padding: 12px 16px;
-    background: #060c09;
-    border-bottom: 1px solid rgba(166, 255, 77, 0.18);
+    padding: 12px 20px;
+    background: #050a07;
+    border-bottom: 1px solid var(--line);
   }
 
   .clab-topbar-title {
     display: flex;
     align-items: baseline;
-    gap: 12px;
+    gap: 14px;
     flex-wrap: wrap;
   }
 
   .clab-kicker {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     color: var(--phosphor);
@@ -570,63 +620,74 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
   .clab-mode-desc {
     margin: 0;
-    font-size: 0.84rem;
-    color: #9cb0a3;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
   }
 
   .clab-topbar-right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
 
-  .clab-mode-tabs {
+  /* Segmented Switches matching HUD / GAN MNIST .vtx-switch */
+  .clab-mode-tabs,
+  .workflow-tabs {
     display: inline-flex;
-    gap: 3px;
-    padding: 3px;
+    padding: 2px;
+    gap: 2px;
     background: #040806;
-    border: 1px solid rgba(166, 255, 77, 0.25);
-    border-radius: 4px;
+    border: 1px solid var(--line-strong);
   }
 
-  .clab-mode-tabs button {
-    min-height: 30px;
-    padding: 4px 12px;
-    border-color: transparent;
-    background: transparent;
+  .clab-mode-tabs button,
+  .workflow-tabs button {
+    min-height: 28px;
+    padding: 4px 11px;
     font-family: var(--font-mono);
-    font-size: 0.73rem;
-    font-weight: 600;
-    color: #9bb0a2;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border: 0;
+    clip-path: none;
+    box-shadow: none;
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .clab-mode-tabs button:hover:not(:disabled),
+  .workflow-tabs button:hover:not(:disabled) {
+    color: var(--osd-white);
+    background: rgba(166, 255, 77, 0.1);
+    box-shadow: none;
   }
 
   .clab-mode-tabs :global(button.primary),
-  .clab-mode-tabs :global(button.primary:hover:not(:disabled)) {
+  .clab-mode-tabs :global(button.primary:hover:not(:disabled)),
+  .workflow-tabs :global(button.active),
+  .workflow-tabs :global(button.active:hover:not(:disabled)) {
     background: var(--phosphor);
-    border-color: var(--phosphor);
-    color: #061208;
+    color: #040c06;
+    box-shadow: none;
   }
 
   .clab-source-link {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: #9bb0a2;
     text-decoration: none;
-    padding: 4px 8px;
-    border: 1px solid rgba(166, 255, 77, 0.16);
-    border-radius: 3px;
+    min-height: 32px;
+    padding: 4px 10px;
   }
 
   .clab-source-link:hover {
-    color: var(--phosphor);
     border-color: var(--phosphor);
+    color: var(--phosphor-bright);
     text-shadow: none;
   }
 
-  /* 2-Column Layout */
+  /* 2-Column Layout with Breathing Room */
   .clab-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 356px;
+    grid-template-columns: minmax(0, 1fr) 364px;
     align-items: stretch;
   }
 
@@ -636,8 +697,9 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     display: flex;
     flex-direction: column;
     min-width: 0;
-    background: #0b140f;
-    border-right: 1px solid rgba(166, 255, 77, 0.16);
+    padding: 16px 18px 18px;
+    gap: 14px;
+    border-right: 1px solid var(--line);
   }
 
   .viewport-toolbar {
@@ -645,9 +707,9 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    padding: 10px 14px;
-    background: #08100c;
-    border-bottom: 1px solid rgba(166, 255, 77, 0.15);
+    padding: 10px 12px;
+    background: var(--void-deep);
+    border: 1px solid var(--line);
     position: relative;
     z-index: 3;
   }
@@ -658,49 +720,50 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
   .group-label {
     display: block;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
     font-family: var(--font-mono);
-    font-size: 0.63rem;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: #889e90;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
   }
 
   .layout-group {
     padding-left: 14px;
-    border-left: 1px solid rgba(166, 255, 77, 0.15);
+    border-left: 1px solid var(--line);
   }
 
   .playback,
   .arena-tools {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
   }
 
   .viewport-toolbar button {
     min-height: 32px;
-    padding: 5px 9px;
-    font-size: 0.75rem;
+    padding: 5px 10px;
+    font-size: 0.72rem;
     white-space: nowrap;
   }
 
   .playback #play {
-    min-width: 58px;
+    min-width: 64px;
   }
 
   .playback :global(button.primary) {
     background: var(--phosphor);
-    border-color: var(--phosphor);
-    color: #061208;
-    font-weight: 650;
+    border-color: var(--phosphor-bright);
+    color: #061108;
+    font-weight: 700;
   }
 
-  /* Keep active editor tool subtle so it doesn't compete with the primary Run button */
-  .arena-tools :global(button.primary) {
-    background: rgba(166, 255, 77, 0.15);
-    border-color: rgba(166, 255, 77, 0.65);
+  /* Active arena geometry tool uses outlined phosphor highlight so Run stays the primary beacon */
+  .arena-tools :global(button.primary),
+  .arena-tools :global(button.primary:hover:not(:disabled)) {
+    background: rgba(166, 255, 77, 0.14);
+    border-color: var(--phosphor);
     color: var(--phosphor);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.65);
   }
 
   .viewport-toolbar .icon-button {
@@ -712,17 +775,17 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
   }
 
   .icon-button svg {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.75;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   .speed-control {
-    width: 84px;
+    width: 88px;
     margin-left: 6px;
     flex-shrink: 0;
   }
@@ -732,8 +795,12 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     display: flex;
     justify-content: space-between;
     font-family: var(--font-mono);
-    font-size: 0.64rem;
-    color: #9cb0a3;
+    font-size: 0.63rem;
+    color: var(--muted);
+  }
+
+  .speed-control output {
+    color: var(--phosphor);
   }
 
   .speed-control input[type='range'] {
@@ -754,16 +821,21 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     display: grid;
     place-items: center;
     list-style: none;
-    border: 1px solid rgba(166, 255, 77, 0.22);
-    border-radius: 3px;
-    background: #0f1a14;
-    color: #dce8e0;
-    width: 30px;
+    border: 1px solid var(--line-strong);
+    clip-path: var(--chamfer-xs);
+    background: var(--panel-elevated);
+    color: var(--osd-white);
+    width: 32px;
     height: 32px;
     padding: 0;
     font-size: 18px;
     line-height: 1;
     cursor: pointer;
+  }
+
+  .layout-menu > summary:hover {
+    border-color: var(--phosphor);
+    color: var(--phosphor);
   }
 
   .layout-menu > summary::-webkit-details-marker {
@@ -774,12 +846,11 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     position: absolute;
     right: 0;
     top: 38px;
-    width: 236px;
+    width: 244px;
     padding: 12px;
-    border: 1px solid rgba(166, 255, 77, 0.32);
-    border-radius: 4px;
-    background: #0a130e;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+    border: 1px solid var(--line-strong);
+    background: #060c09;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.8);
     z-index: 10;
   }
 
@@ -787,11 +858,13 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     width: 100%;
   }
 
-  /* Canvas Stage (preserves exact 1080:900 world aspect ratio for pointer hit-testing) */
+  /* CRT Arena Stage matching GAN MNIST .gan-crt-frame */
   .canvas-stage {
     position: relative;
-    background: #121c16;
+    border: 1px solid var(--line-strong);
+    background: #040906;
     overflow: hidden;
+    box-shadow: 0 0 28px rgba(166, 255, 77, 0.08);
   }
 
   #world {
@@ -807,29 +880,34 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     outline: 2px solid var(--phosphor);
   }
 
-  .editor-hint {
+  .arena-crt-tag {
     position: absolute;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: max-content;
-    max-width: calc(100% - 20px);
-    margin: 0;
-    padding: 6px 12px;
-    background: rgba(8, 16, 12, 0.92);
-    border: 1px solid rgba(166, 255, 77, 0.4);
-    border-radius: 3px;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
+    top: 8px;
+    left: 10px;
+    font-size: 0.62rem;
     color: var(--phosphor);
     pointer-events: none;
   }
 
-  /* Telemetry Footer under Canvas */
+  .editor-hint {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    max-width: calc(100% - 170px);
+    margin: 0;
+    padding: 5px 10px;
+    background: rgba(4, 9, 6, 0.92);
+    border: 1px solid var(--warn);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--warn);
+    pointer-events: none;
+  }
+
+  /* Telemetry Strip below Arena matching GAN MNIST .layer-card */
   .viewport-footer {
-    border-top: 1px solid rgba(166, 255, 77, 0.16);
-    padding: 11px 14px;
-    background: #08100c;
+    display: grid;
+    gap: 10px;
   }
 
   .status-heading {
@@ -838,7 +916,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     justify-content: space-between;
     gap: 12px;
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     letter-spacing: 0.06em;
   }
 
@@ -846,22 +924,24 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: var(--osd-white);
+    color: var(--phosphor);
+    font-weight: 600;
   }
 
   .status-dot {
     display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
+    width: 7px;
+    height: 7px;
     background: var(--phosphor);
+    box-shadow: 0 0 8px var(--phosphor);
   }
 
   #run-status {
-    color: #9cb0a3;
-    border-left: 1px solid rgba(166, 255, 77, 0.22);
+    color: var(--muted);
+    border-left: 1px solid var(--line-strong);
     padding-left: 8px;
-    letter-spacing: 0;
+    font-weight: 400;
+    letter-spacing: 0.02em;
   }
 
   .observation-details {
@@ -871,22 +951,25 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
   .observation-details summary {
     padding: 0;
-    font-size: 0.68rem;
-    color: #9cb0a3;
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    color: var(--muted);
     cursor: pointer;
-    letter-spacing: 0;
+  }
+
+  .observation-details summary:hover {
+    color: var(--phosphor);
   }
 
   .observation-popover {
     position: absolute;
     bottom: 24px;
     right: 0;
-    width: 200px;
+    width: 210px;
     padding: 12px;
-    background: #0a130e;
-    border: 1px solid rgba(166, 255, 77, 0.3);
-    border-radius: 4px;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+    background: #050a07;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78);
     z-index: 6;
   }
 
@@ -897,46 +980,52 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
   .observation-popover dl div {
     display: flex;
     justify-content: space-between;
-    font-size: 0.74rem;
+    font-size: 0.7rem;
     margin-bottom: 6px;
-    letter-spacing: 0;
   }
 
   .observation-popover dl div:last-child {
     margin-bottom: 0;
   }
 
+  .observation-popover dt {
+    color: var(--muted);
+  }
+
+  .observation-popover dd {
+    margin: 0;
+    color: var(--phosphor);
+    font-variant-numeric: tabular-nums;
+  }
+
   .live-stats {
     display: grid;
-    grid-template-columns: 1fr 1.25fr 1fr 1fr;
-    margin: 10px 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
   }
 
-  .live-stats > div {
-    padding: 0 12px;
-    border-left: 1px solid rgba(166, 255, 77, 0.14);
+  .stat-cell {
+    padding: 8px 10px;
+    background: var(--void-deep);
+    border: 1px solid var(--line);
   }
 
-  .live-stats > div:first-child {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .live-stats dt {
+  .stat-cell dt {
     font-family: var(--font-mono);
-    font-size: 0.63rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #889e90;
-    margin-bottom: 3px;
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 4px;
   }
 
-  .live-stats dd {
+  .stat-cell dd {
     margin: 0;
     font-family: var(--font-mono);
     font-size: 0.92rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: #eef5f0;
+    color: var(--osd-white);
     white-space: nowrap;
   }
 
@@ -946,8 +1035,9 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px 16px;
-    padding-top: 9px;
-    border-top: 1px solid rgba(166, 255, 77, 0.14);
+    padding: 8px 10px;
+    background: var(--void-deep);
+    border: 1px solid var(--line);
   }
 
   .sensor-row {
@@ -956,7 +1046,8 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     gap: 8px;
     font-family: var(--font-mono);
     font-size: 0.64rem;
-    color: #889e90;
+    letter-spacing: 0.05em;
+    color: var(--muted);
   }
 
   .sensor-row > span {
@@ -965,20 +1056,19 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
   .sensors {
     display: flex;
-    gap: 3px;
+    gap: 4px;
   }
 
   /* Dynamically appended sensor spans from /modules/browser.js */
   .sensors :global(span) {
-    width: 30px;
+    width: 32px;
     text-align: center;
     padding: 3px 0;
-    background: #14241a;
-    border: 1px solid rgba(166, 255, 77, 0.18);
-    color: #bbec9a;
-    border-radius: 2px;
+    background: #06110a;
+    border: 1px solid var(--line);
+    color: var(--phosphor);
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: 0.66rem;
     font-variant-numeric: tabular-nums;
   }
 
@@ -987,8 +1077,9 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     align-items: center;
     gap: 12px;
     font-family: var(--font-mono);
-    font-size: 0.64rem;
-    color: #889e90;
+    font-size: 0.63rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
   }
 
   .legend span {
@@ -1004,104 +1095,95 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
   }
 
   .sensor-key {
-    background: #bbec9a;
+    background: var(--phosphor);
   }
 
   .velocity-key {
-    background: #ffb66d;
+    background: var(--warn);
   }
 
   .control-key {
-    background: #8bbcff;
+    background: #38e8ff;
   }
 
-  /* Right Column: Calm Control Rail */
+  /* Right Column: Tactical Control Rail matching GAN MNIST right column */
   .workspace {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 16px;
-    background: #0a120e;
+    padding: 16px 18px 18px;
+    background: rgba(5, 10, 7, 0.65);
   }
 
   .workflow-tabs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    padding: 3px;
+    width: 100%;
     margin: 0 0 16px;
-    background: #050a07;
-    border: 1px solid rgba(166, 255, 77, 0.18);
-    border-radius: 4px;
   }
 
-  .workflow-tabs button {
-    border: 0;
-    border-radius: 2px;
-    background: transparent;
-    color: #8fa597;
-    min-height: 30px;
-    padding: 5px 4px;
+  .panel-kicker {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-  }
-
-  .workflow-tabs :global(button.active) {
-    background: rgba(166, 255, 77, 0.16);
-    color: var(--phosphor);
+    font-size: 0.72rem;
     font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-shadow: none;
+    color: var(--phosphor);
+    margin: 0 0 10px;
   }
 
-  .panel h2 {
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    text-shadow: none;
-    color: #eef5f0;
-    margin: 0 0 8px;
+  /* Signature Left-Accent Callout matching GAN MNIST .gan-status-note */
+  .clab-callout {
+    margin: 10px 0 0;
+    padding: 9px 11px;
+    border-left: 2px solid var(--phosphor);
+    background: var(--void-deep);
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    line-height: 1.5;
+    color: var(--muted);
   }
 
   .clab-hint {
-    color: #95aa9d;
-    font-size: 0.76rem;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    font-size: 0.68rem;
     line-height: 1.5;
-    margin: 7px 0 0;
-  }
-
-  .clab-sub {
-    margin: 0 0 12px;
+    margin: 8px 0 0;
   }
 
   .workspace label {
     display: block;
-    font-size: 0.74rem;
-    color: #9cb0a3;
-    margin: 11px 0 5px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin: 12px 0 5px;
   }
 
   .workflow input,
   .workflow select {
     width: 100%;
     min-width: 0;
-    min-height: 35px;
-    background: #060b08;
-    border: 1px solid rgba(166, 255, 77, 0.24);
-    border-radius: 3px;
-    padding: 6px 9px;
-    color: #eef5f0;
-    font-family: var(--font-body);
-    font-size: 0.82rem;
+    min-height: 36px;
+    background: var(--void-deep);
+    border: 1px solid var(--line-strong);
+    border-radius: 0;
+    padding: 6px 10px;
+    color: var(--osd-white);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
   }
 
   .workflow input[type='file'] {
-    font-size: 0.73rem;
+    font-size: 0.68rem;
     padding: 5px;
   }
 
   .workflow > .panel > button {
     width: 100%;
-    margin-top: 14px;
+    margin-top: 12px;
   }
 
   .field-pair {
@@ -1126,7 +1208,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
   .inline-field button {
     flex: 0 0 auto;
-    min-width: 88px;
+    min-width: 96px;
   }
 
   .library-buttons {
@@ -1137,52 +1219,55 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
   .library-buttons button {
     flex: 1;
-    font-size: 0.73rem;
+    font-size: 0.7rem;
   }
 
-  /* Candidate Steering Risk Horizon Bars (dynamically rendered by /modules/browser.js) */
+  /* Candidate Steering Risk Horizon Bars */
   .scores-panel {
-    border-top: 1px solid rgba(166, 255, 77, 0.15);
-    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
     margin-top: 16px;
   }
 
-  .scores-panel h2 {
+  .scores-head {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
-    font-size: 0.88rem;
+    margin-bottom: 10px;
   }
 
-  .scores-panel h2 span {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    color: #889e90;
-    font-weight: 400;
+  .scores-head .panel-kicker {
+    margin: 0;
   }
 
   .action-scores {
     display: grid;
     gap: 5px;
-    margin-top: 8px;
+    padding: 10px;
+    background: var(--void-deep);
+    border: 1px solid var(--line);
+  }
+
+  .action-scores:empty {
+    display: none;
   }
 
   .action-scores :global(.score-row) {
     display: grid;
-    grid-template-columns: 26px 1fr 46px;
+    grid-template-columns: 26px 1fr 48px;
     align-items: center;
     gap: 8px;
     font-family: var(--font-mono);
     font-size: 0.7rem;
     font-variant-numeric: tabular-nums;
-    color: #9cb0a3;
+    color: var(--muted);
   }
 
   .action-scores :global(.score-bar) {
-    background: #142119;
-    height: 6px;
-    border-radius: 3px;
+    background: #08130c;
+    border: 1px solid rgba(166, 255, 77, 0.14);
+    height: 7px;
     overflow: hidden;
   }
 
@@ -1193,7 +1278,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
   }
 
   .action-scores :global(.score-bar .rejected) {
-    background: #ff6b57;
+    background: var(--crit);
   }
 
   .action-scores :global(.score-row.selected) {
@@ -1201,15 +1286,17 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     font-weight: 700;
   }
 
-  /* Progressive Disclosure Details & Job Footer */
+  /* Progressive Disclosure Drawers & Worker Footer */
   .clab-details {
-    margin-top: 10px;
+    margin-top: 12px;
   }
 
   .clab-details > summary {
     cursor: pointer;
-    font-size: 0.74rem;
-    color: #8fa597;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    color: var(--muted);
     padding: 5px 0;
     user-select: none;
   }
@@ -1219,13 +1306,16 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
   }
 
   .clab-details-body {
-    padding: 6px 0 4px;
+    padding: 8px 10px;
+    margin-top: 4px;
+    background: var(--void-deep);
+    border: 1px solid var(--line);
   }
 
   .job-panel {
     margin-top: auto;
     padding-top: 14px;
-    border-top: 1px solid rgba(166, 255, 77, 0.15);
+    border-top: 1px solid var(--line);
   }
 
   .job-heading {
@@ -1235,28 +1325,22 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
   }
 
   .job-kicker {
-    font-family: var(--font-mono);
+    padding: 2px 6px;
     font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    padding: 2px 5px;
-    background: rgba(166, 255, 77, 0.1);
-    border: 1px solid rgba(166, 255, 77, 0.25);
-    color: var(--phosphor);
   }
 
   .job-status-text {
     flex: 1;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: #cfdcd3;
+    font-size: 0.68rem;
+    color: var(--text);
     overflow-wrap: anywhere;
   }
 
   .job-heading button {
     min-height: 26px;
     padding: 3px 8px;
-    font-size: 0.7rem;
+    font-size: 0.66rem;
   }
 
   #job-log {
@@ -1269,17 +1353,17 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     font-family: var(--font-mono);
     font-size: 0.68rem;
     line-height: 1.55;
-    background: #050907;
-    border: 1px solid rgba(166, 255, 77, 0.16);
-    border-radius: 3px;
+    background: var(--void-deep);
+    border: 1px solid var(--line);
     padding: 10px;
-    color: #c5d6cb;
+    color: var(--text);
   }
 
   #error,
   #workflow-error {
-    color: #ff8e78;
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    color: var(--crit);
+    font-size: 0.72rem;
     line-height: 1.45;
     margin: 8px 0 0;
   }
@@ -1290,15 +1374,15 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
   }
 
   .storage-note {
-    border-top: 1px solid rgba(166, 255, 77, 0.12);
-    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
     margin-top: 10px;
   }
 
   .storage-note #clear-artifacts {
     margin: 10px 0 4px;
     width: 100%;
-    font-size: 0.74rem;
+    font-size: 0.7rem;
   }
 
   #storage-status:empty {
@@ -1306,7 +1390,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
   }
 
   .clab-arch-note {
-    max-width: 820px;
+    max-width: 840px;
     margin-top: 8px;
   }
 
@@ -1323,7 +1407,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
     .arena {
       border-right: 0;
-      border-bottom: 1px solid rgba(166, 255, 77, 0.16);
+      border-bottom: 1px solid var(--line);
     }
   }
 
@@ -1340,7 +1424,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
     .layout-group {
       border-left: 0;
       padding: 8px 0 0;
-      border-top: 1px solid rgba(166, 255, 77, 0.14);
+      border-top: 1px solid var(--line);
     }
 
     .speed-control {
@@ -1356,12 +1440,6 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
   @media (max-width: 560px) {
     .live-stats {
       grid-template-columns: 1fr 1fr;
-      gap: 8px 0;
-    }
-
-    .live-stats > div:nth-child(3) {
-      padding-left: 0;
-      border-left: 0;
     }
   }
 </style>

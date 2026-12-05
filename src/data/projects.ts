@@ -12,7 +12,7 @@ export const GAN_WEIGHTS_URL = `/assets/models/gan-generator-weights-${ganModel.
 export const PROJECTS: ProjectSummary[] = [
   {
     slug: 'research-agent',
-    name: 'LangGraph Agentic Researcher',
+    name: 'Research Verifier Agent',
     tech: 'Vertex AI · Tavily · Cyclic State Graph · Cloudflare Workers',
     desc: 'Multi-round search, gap synthesis, APA7 report generation, and claim-by-claim citation validation with self-correcting feedback loops.',
   },
