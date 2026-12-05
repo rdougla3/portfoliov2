@@ -319,7 +319,7 @@ export function initResearchWorkbench(): void {
     const token = getStoredAccessPass();
     if (!token) {
       liveAuthorized = false;
-      authBadge.textContent = 'REPLAY MODE ($0)';
+      authBadge.textContent = 'REPLAY MODE (NO PASS)';
       authBadge.className = 'osd-badge warn';
       authNote.textContent = 'Play any pre-recorded trace below for free, or unlock live Vertex AI + Tavily queries with an access pass.';
       liveRunBtn.disabled = true;
