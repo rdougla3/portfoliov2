@@ -25,7 +25,7 @@ const camSpecs: Record<string, { cam: string; w: number; h: number; badge: strin
         <div class="dvr-screen" transition:name={`proj-frame-${p.slug}`}>
           <canvas width={spec.w} height={spec.h} data-feed-canvas={p.slug} aria-hidden="true"></canvas>
           <span class="osd-text dvr-cam-label">{spec.cam}</span>
-          <span class="osd-mono dvr-index">CH·0{idx + 1}</span>
+          
           <span class="osd-mono dvr-raf-badge" data-feed-raf={p.slug}>{spec.badge}</span>
         </div>
 
