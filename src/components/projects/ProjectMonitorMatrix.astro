@@ -9,9 +9,9 @@ const { projects = PROJECTS } = Astro.props;
 const isOddCount = projects.length % 2 === 1;
 
 const camSpecs: Record<string, { cam: string; w: number; h: number; badge: string }> = {
-  'research-agent': { cam: 'CAM 01 · SME_GRAPH', w: 260, h: 110, badge: 'LIVE AGENT' },
+  'research-agent': { cam: 'CAM 03 · SME_GRAPH', w: 260, h: 110, badge: 'LIVE AGENT' },
   'collision-lab': { cam: 'CAM 02 · LIDAR_ARENA', w: 220, h: 96, badge: 'PYTORCH + TS' },
-  'gan-mnist': { cam: 'CAM 03 · GAN_LATENT', w: 28, h: 28, badge: '2.45M PARAMS' },
+  'gan-mnist': { cam: 'CAM 01 · GAN_LATENT', w: 28, h: 28, badge: '2.45M PARAMS' },
   'binary-fuzzer': { cam: 'CAM 04 · XOR_FUZZER', w: 180, h: 86, badge: 'CRASH HUNTER' },
   steganography: { cam: 'CAM 05 · LSB_XRAY', w: 190, h: 90, badge: '6-BIT / PX' },
 };

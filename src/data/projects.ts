@@ -11,10 +11,10 @@ export const GAN_WEIGHTS_URL = `/assets/models/gan-generator-weights-${ganModel.
 
 export const PROJECTS: ProjectSummary[] = [
   {
-    slug: 'research-agent',
-    name: 'Research Verifier Agent',
-    tech: 'Vertex AI · Tavily · Cyclic State Graph · Cloudflare Workers',
-    desc: 'Multi-round search, gap synthesis, APA7 report generation, and claim-by-claim citation validation with self-correcting feedback loops.',
+    slug: 'gan-mnist',
+    name: 'GAN MNIST Generator',
+    tech: 'PyTorch · JavaScript · neural networks',
+    desc: 'A trained generative adversarial network, reconstructed in the browser.',
   },
   {
     slug: 'collision-lab',
@@ -23,10 +23,10 @@ export const PROJECTS: ProjectSummary[] = [
     desc: 'Edit an arena, collect random walks, compare collision predictors, and use a trained model to steer toward goals.',
   },
   {
-    slug: 'gan-mnist',
-    name: 'GAN MNIST Generator',
-    tech: 'PyTorch · JavaScript · neural networks',
-    desc: 'A trained generative adversarial network, reconstructed in the browser.',
+    slug: 'research-agent',
+    name: 'Research Verifier Agent',
+    tech: 'Vertex AI · Tavily · Cyclic State Graph · Cloudflare Workers',
+    desc: 'Multi-round search, gap synthesis, APA7 report generation, and claim-by-claim citation validation with self-correcting feedback loops.',
   },
   {
     slug: 'binary-fuzzer',
