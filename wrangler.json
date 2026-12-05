@@ -42,8 +42,5 @@
     "GLOBAL_MONTHLY_RESEARCH_LIMIT": "150",
     "GEMINI_BACKEND": "vertex"
   },
-  "limits": {
-    "subrequests": 48
-  },
   "observability": {"enabled": true, "head_sampling_rate": 0.1, "traces": {"enabled": true}}
 }
