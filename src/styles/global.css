@@ -230,7 +230,8 @@ code, pre, .mono {
 .lead {
   font-size: 1.14rem;
   line-height: 1.7;
-  color: var(--muted);
+  color: #e4efe8;
+  text-shadow: 0 1px 12px rgba(3, 8, 5, 0.95), 0 0 3px rgba(3, 8, 5, 0.98);
   max-width: 720px;
 }
 

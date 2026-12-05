@@ -4,13 +4,13 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 ---
 
 <FpvShellLayout
-  title="SME Research Verifier Agent"
+  title="LangGraph Agentic Researcher"
   description="Multi-round web research, evidence-gap synthesis, APA7 report generation, and claim-level citation verification running on Cloudflare Workers and Vertex AI."
 >
   <a class="back" href="/projects/">← All projects</a>
   <div class="page-heading" data-hud-reveal>
     <p class="eyebrow">CH 01 // VERTEX AI · TAVILY · CYCLIC STATE GRAPH · CLOUDFLARE WORKERS</p>
-    <h1 transition:name="proj-title-research-agent">SME Research Verifier Agent</h1>
+    <h1 transition:name="proj-title-research-agent">LangGraph Agentic Researcher</h1>
     <p class="lead">
       A self-correcting subject-matter research state machine ported to Cloudflare Workers: plans multi-query searches,
       loops until evidence gaps close, writes APA7-cited answers, and runs a deterministic + LLM claim auditor that
@@ -57,7 +57,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
       <!-- Free Flight-Recorder Replay Presets ($0.00 cost for public visitors) -->
       <div class="ra-replay-strip">
-        <span class="meta">FLIGHT-RECORDER REPLAYS ($0):</span>
+        <span class="meta">REPLAY RECORDED RUNS:</span>
         <div class="ra-replay-btns">
           {RESEARCH_REPLAYS.map((sc, i) => (
             <button type="button" class:list={['hw-btn', { primary: i === 0 }]} data-ra-replay={sc.id}>
@@ -168,7 +168,7 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
         <div class="ra-inspector-pane">
           <div class="vtx-switch ra-tabs" role="tablist" aria-label="Agent telemetry inspector">
-            <button type="button" class="vtx-opt is-active" data-ra-tab="log">FLIGHT LOG</button>
+            <button type="button" class="vtx-opt is-active" data-ra-tab="log">LOG</button>
             <button type="button" class="vtx-opt" data-ra-tab="claims">CLAIM AUDIT</button>
             <button type="button" class="vtx-opt" data-ra-tab="sources">SOURCES</button>
           </div>
@@ -277,9 +277,17 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
 
   .replay-pill {
     font-size: 0.62rem;
-    padding: 1px 5px;
-    background: rgba(0, 0, 0, 0.35);
+    padding: 2px 6px;
+    background: rgba(0, 0, 0, 0.45);
     border: 1px solid currentColor;
+    text-shadow: none;
+  }
+
+  .ra-replay-btns .hw-btn.primary .replay-pill {
+    background: #050b07;
+    color: var(--phosphor);
+    border-color: #050b07;
+    text-shadow: none;
   }
 
   /* SVG Graph Box */
