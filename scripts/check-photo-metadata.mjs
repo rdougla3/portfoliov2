@@ -68,5 +68,5 @@ async function walk(directory) {
     }
   }
 }
-await walk(process.argv[2] ?? fileURLToPath(new URL('../content/', import.meta.url)));
+await walk(process.argv[2] ?? fileURLToPath(new URL('../public/', import.meta.url)));
 console.log(`Photo metadata check passed: ${checked} JPEG/WebP images.`);

@@ -1,0 +1,309 @@
+---
+import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
+---
+
+<FpvShellLayout title="Collision Lab">
+  <a class="back" href="/projects/">← All projects</a>
+  <div class="page-heading" data-hud-reveal>
+    <p class="eyebrow">CH 01 // PYTORCH · TYPESCRIPT · DETERMINISTIC ROBOTICS</p>
+    <h1 transition:name="proj-title-collision-lab">Collision Lab</h1>
+    <p class="lead">
+      A deterministic TypeScript robot simulator paired with Python/PyTorch neural training and real-time browser
+      steering. Move your cursor inside the arena preview below to set goal beacons, or launch the full container
+      airlock.
+    </p>
+  </div>
+
+  <article class="project-content">
+    <!-- Interactive Cursor-Steered LiDAR Preview + Airlock Launch -->
+    <section class="hw-panel lab-airlock" data-collision-preview transition:name="proj-frame-collision-lab">
+      <div class="hw-panel-header">
+        <span>ARENA TELEMETRY PREVIEW // MOVE CURSOR OR CLICK TO PLACE GOAL BEACON</span>
+        <span class="osd-badge" data-col-raf>LIDAR SIM</span>
+      </div>
+
+      <div class="arena-stage-wrap">
+        <canvas width="760" height="280" class="arena-canvas" data-arena-canvas aria-label="Interactive robot steering preview"></canvas>
+        <div class="arena-overlay-hud osd-mono">
+          <span data-arena-score>CANDIDATE ARCS: 9 · COLLISION RISK: LOW</span>
+          <span data-arena-goals>GOALS REACHED: 0</span>
+        </div>
+      </div>
+
+      <div class="airlock-cta">
+        <div>
+          <strong>Full PyTorch + TypeScript Container (`/lab/`)</strong>
+          <p>Edit custom obstacle arenas, collect 10,000+ random-walk episodes, train Feedforward / RNN / GRU predictors, and evaluate live.</p>
+        </div>
+        <div class="airlock-btns">
+          <a class="hw-btn primary" href="/lab/" data-astro-reload>Engage Airlock → Launch Lab ↗</a>
+          <a class="hw-btn" href="https://github.com/rdougla3/collision-lab">Source on GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="process" data-hud-reveal>
+      <section>
+        <span class="eyebrow">01 / COLLECT</span>
+        <h2>Build an arena</h2>
+        <p>Edit obstacle geometry and collect deterministic random-walk episodes across browser or headless workers.</p>
+      </section>
+      <section>
+        <span class="eyebrow">02 / TRAIN</span>
+        <h2>Learn collision patterns</h2>
+        <p>Balance positive/negative collision horizons and compare Feedforward (32×16), RNN, and GRU architectures.</p>
+      </section>
+      <section>
+        <span class="eyebrow">03 / TEST</span>
+        <h2>Steer toward goals</h2>
+        <p>Score candidate steering trajectories in the browser and watch the trained network navigate clutter.</p>
+      </section>
+    </div>
+
+    <h2>The Shared Experiment</h2>
+    <p>
+      The bundled baseline dataset includes 10,000 episodes and 326,780 steering decisions, a 50/50 balanced sampling
+      plan, and a compact feedforward network (widths 32 and 16). Custom arenas and browser-side runs persist locally.
+    </p>
+  </article>
+
+  <script>
+    import { ManagedCanvasLoop } from '../../scripts/motion/canvas-loop';
+
+    function initCollisionPreview() {
+      const wrap = document.querySelector<HTMLElement>('[data-collision-preview]');
+      if (!wrap || wrap.dataset.bound === 'true') return;
+      wrap.dataset.bound = 'true';
+
+      const canvas = wrap.querySelector<HTMLCanvasElement>('[data-arena-canvas]')!;
+      const rafBadge = wrap.querySelector<HTMLElement>('[data-col-raf]');
+      const scoreEl = wrap.querySelector<HTMLElement>('[data-arena-score]');
+      const goalsEl = wrap.querySelector<HTMLElement>('[data-arena-goals]');
+
+      const obstacles = [
+        { x: 175, y: 95, r: 28 },
+        { x: 325, y: 185, r: 34 },
+        { x: 470, y: 88, r: 26 },
+        { x: 590, y: 190, r: 30 },
+      ];
+
+      let rx = 70;
+      let ry = 140;
+      let heading = 0;
+      let goalX = 680;
+      let goalY = 135;
+      let goalsReached = 0;
+
+      const setGoalFromPointer = (clientX: number, clientY: number) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = ((clientX - rect.left) / Math.max(rect.width, 1)) * canvas.width;
+        const sy = ((clientY - rect.top) / Math.max(rect.height, 1)) * canvas.height;
+        goalX = Math.max(24, Math.min(canvas.width - 24, sx));
+        goalY = Math.max(24, Math.min(canvas.height - 24, sy));
+      };
+
+      canvas.addEventListener('pointermove', (e) => setGoalFromPointer(e.clientX, e.clientY));
+      canvas.addEventListener('pointerdown', (e) => setGoalFromPointer(e.clientX, e.clientY));
+
+      function rayClearance(x: number, y: number, ang: number, maxDist: number): number {
+        const step = 4;
+        for (let d = step; d <= maxDist; d += step) {
+          const px = x + Math.cos(ang) * d;
+          const py = y + Math.sin(ang) * d;
+          if (px < 10 || px > canvas.width - 10 || py < 10 || py > canvas.height - 10) return d;
+          for (const ob of obstacles) {
+            if (Math.hypot(px - ob.x, py - ob.y) <= ob.r + 7) return d;
+          }
+        }
+        return maxDist;
+      }
+
+      new ManagedCanvasLoop(
+        canvas,
+        (ctx, sec, dt, c) => {
+          ctx.fillStyle = '#030806';
+          ctx.fillRect(0, 0, c.width, c.height);
+
+          // Grid
+          ctx.strokeStyle = 'rgba(166, 255, 77, 0.07)';
+          ctx.lineWidth = 1;
+          for (let gx = 0; gx < c.width; gx += 38) {
+            ctx.beginPath();
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, c.height);
+            ctx.stroke();
+          }
+          for (let gy = 0; gy < c.height; gy += 38) {
+            ctx.beginPath();
+            ctx.moveTo(0, gy);
+            ctx.lineTo(c.width, gy);
+            ctx.stroke();
+          }
+
+          // Evaluate 9 candidate steering angles (just like Collision Lab policy!)
+          let bestAngle = heading;
+          let bestScore = -Infinity;
+          let minClearance = 90;
+
+          for (let i = -4; i <= 4; i++) {
+            const candAng = heading + i * 0.24;
+            const clear = rayClearance(rx, ry, candAng, 86);
+            minClearance = Math.min(minClearance, clear);
+            const projX = rx + Math.cos(candAng) * Math.min(clear, 42);
+            const projY = ry + Math.sin(candAng) * Math.min(clear, 42);
+            const goalDist = Math.hypot(goalX - projX, goalY - projY);
+            const score = clear * 1.45 - goalDist * 0.65 - Math.abs(i) * 2.2;
+
+            ctx.strokeStyle = clear < 42 ? 'rgba(255, 42, 75, 0.55)' : 'rgba(0, 255, 136, 0.24)';
+            ctx.lineWidth = i === 0 ? 1.5 : 1;
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx + Math.cos(candAng) * clear, ry + Math.sin(candAng) * clear);
+            ctx.stroke();
+
+            if (score > bestScore) {
+              bestScore = score;
+              bestAngle = candAng;
+            }
+          }
+
+          // Smoothly steer toward winning candidate arc
+          let diff = bestAngle - heading;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          heading += diff * Math.min(1, dt * 6.5);
+
+          const speed = 115;
+          const nx = rx + Math.cos(heading) * speed * dt;
+          const ny = ry + Math.sin(heading) * speed * dt;
+          if (rayClearance(rx, ry, heading, 16) > 14) {
+            rx = nx;
+            ry = ny;
+          } else {
+            heading += 0.65;
+          }
+
+          // Check goal capture
+          if (Math.hypot(goalX - rx, goalY - ry) < 20) {
+            goalsReached += 1;
+            if (goalsEl) goalsEl.textContent = `GOALS REACHED: ${goalsReached}`;
+            goalX = 80 + Math.random() * (c.width - 160);
+            goalY = 45 + Math.random() * (c.height - 90);
+          }
+
+          if (scoreEl) {
+            const risk = minClearance < 34 ? 'HIGH (AVOIDING)' : minClearance < 58 ? 'MODERATE' : 'CLEAR';
+            scoreEl.textContent = `CANDIDATE ARCS: 9 · COLLISION RISK: ${risk}`;
+          }
+
+          // Obstacles
+          for (const ob of obstacles) {
+            ctx.fillStyle = 'rgba(255, 176, 32, 0.14)';
+            ctx.strokeStyle = '#ffb020';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(ob.x, ob.y, ob.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Pulsing Goal Beacon
+          const pulse = 10 + Math.sin(sec * 5) * 3;
+          ctx.strokeStyle = '#a6ff4d';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(goalX, goalY, pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#a6ff4d';
+          ctx.beginPath();
+          ctx.arc(goalX, goalY, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Robot Chassis
+          ctx.save();
+          ctx.translate(rx, ry);
+          ctx.rotate(heading);
+          ctx.fillStyle = '#a6ff4d';
+          ctx.beginPath();
+          ctx.moveTo(10, 0);
+          ctx.lineTo(-7, -6.5);
+          ctx.lineTo(-4, 0);
+          ctx.lineTo(-7, 6.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        },
+        { statusBadge: rafBadge },
+      );
+    }
+
+    initCollisionPreview();
+    document.addEventListener('astro:page-load', initCollisionPreview);
+  </script>
+</FpvShellLayout>
+
+<style>
+  .lab-airlock {
+    margin: 24px 0 36px;
+  }
+
+  .arena-stage-wrap {
+    position: relative;
+    border: 1px solid var(--line-strong);
+    background: #030806;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  .arena-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .arena-overlay-hud {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.68rem;
+    color: var(--phosphor);
+    pointer-events: none;
+  }
+
+  .airlock-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  .airlock-cta strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    color: var(--osd-white);
+    margin-bottom: 4px;
+  }
+
+  .airlock-cta p {
+    margin: 0;
+    max-width: 560px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .airlock-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

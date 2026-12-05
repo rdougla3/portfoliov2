@@ -1,0 +1,258 @@
+---
+import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
+---
+
+<FpvShellLayout title="Image Steganography">
+  <a class="back" href="/projects/">← All projects</a>
+  <div class="page-heading" data-hud-reveal>
+    <p class="eyebrow">CH 04 // C# · JAVASCRIPT · 2-BIT LSB CODEC &amp; X-RAY</p>
+    <h1 transition:name="proj-title-steganography">Image Steganography &amp; LSB X-Ray</h1>
+    <p class="lead">
+      Encodes CRC-32 framed UTF-8 payloads inside the 2 least-significant bits of each opaque RGB channel. Because LSB
+      edits are invisible to the naked eye, drag the <strong>Bit-Plane X-Ray Scanner</strong> to inspect the hidden data
+      band directly inside the pixels.
+    </p>
+  </div>
+
+  <article class="project-content">
+    <section class="hw-panel steg-bench" data-steg-workbench transition:name="proj-frame-steganography">
+      <div class="hw-panel-header">
+        <span>LSB CODEC // RDSTEG01 HEADER · CRC-32 · 6 BITS / OPAQUE PIXEL</span>
+        <span class="osd-badge">100% LOCAL IN-BROWSER</span>
+      </div>
+
+      <!-- 1-Click Carrier Presets + File Upload -->
+      <div class="steg-carrier-bar">
+        <div class="steg-presets-group">
+          <span class="meta">1-CLICK CARRIERS:</span>
+          <button type="button" class="hw-btn primary" data-steg-preset="quad">5&quot; FPV Quad</button>
+          <button type="button" class="hw-btn" data-steg-preset="balrog">Balrog OSL</button>
+          <button type="button" class="hw-btn" data-steg-preset="spire">Sandstone Spire</button>
+        </div>
+
+        <label class="steg-upload-compact" for="steg-upload">
+          <span class="hw-btn">Upload Custom Image…</span>
+          <input
+            id="steg-upload"
+            data-steg-upload
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/bmp,.bmp"
+            hidden
+          />
+        </label>
+      </div>
+
+      <div class="steg-layout">
+        <!-- Left: Interactive Normal vs. 2-Bit LSB X-Ray Split Stage -->
+        <div class="steg-preview">
+          <div class="steg-xray-stage" data-steg-stage>
+            <p data-steg-placeholder>Loading carrier image…</p>
+            <canvas data-steg-canvas hidden aria-label="Split preview: normal image on left, amplified 2-bit LSB X-Ray on right"></canvas>
+            <div class="xray-divider" data-xray-line hidden style="left: 52%" aria-hidden="true">
+              <span class="xray-knob">◀ X-RAY ▶</span>
+            </div>
+            <span class="osd-text stage-tag left">VISIBLE RGB</span>
+            <span class="osd-text stage-tag right">2-BIT LSB X-RAY</span>
+          </div>
+
+          <label class="xray-slider-row osd-mono">
+            <span>X-RAY SPLIT SCANNER</span>
+            <input type="range" min="0" max="100" value="52" data-xray-slider />
+          </label>
+
+          <dl class="steg-stats">
+            <div><dt>Image dimensions</dt><dd data-steg-dimensions>—</dd></div>
+            <div><dt>Max UTF-8 capacity</dt><dd data-steg-capacity>—</dd></div>
+            <div><dt>Active payload pixels</dt><dd data-steg-used>—</dd></div>
+          </dl>
+        </div>
+
+        <!-- Right: Encode & Reveal Controls -->
+        <div class="steg-actions">
+          <fieldset>
+            <legend>01 // Encode Payload</legend>
+            <div class="msg-label-row">
+              <label for="steg-message">UTF-8 message to hide</label>
+              <button type="button" class="mini-fill-btn" data-steg-fill-dump>Fill ~8 KB Blackbox Log ⚡</button>
+            </div>
+            <textarea
+              id="steg-message"
+              data-steg-message
+              rows="4"
+              placeholder="Write something to hide in the image…"
+            ></textarea>
+            <p class="steg-message-size meta" data-steg-message-size>Calculating capacity…</p>
+            <div class="steg-buttons">
+              <button class="hw-btn primary" type="button" data-steg-embed disabled>Embed Message</button>
+              <a class="hw-btn warn" data-steg-download hidden download>Download Stego PNG ⬇</a>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>02 // Inspect &amp; Reveal</legend>
+            <p class="steg-sub">
+              Extracts and CRC-verifies any <code>RDSTEG01</code> payload from the loaded carrier or uploaded PNG.
+            </p>
+            <button class="hw-btn" type="button" data-steg-reveal disabled>Reveal Hidden Message</button>
+            <div class="steg-reveal-result" data-steg-reveal-result hidden>
+              <label for="steg-revealed" style="margin-top: 12px;">Verified Decoded Payload</label>
+              <textarea id="steg-revealed" data-steg-revealed rows="4" readonly spellcheck="false"></textarea>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+
+      <p class="steg-status" data-steg-status role="status" aria-live="polite">Initializing codec…</p>
+    </section>
+
+    <h2>Frame Format &amp; Lossless Preservation</h2>
+    <p>
+      Each fully opaque pixel stores 6 bits across the two lowest bits of its R, G, and B channels (skipping transparent
+      pixels whose color channels browsers may alter during canvas premultiplication). A 16-byte header
+      (<code>RDSTEG01</code> + big-endian length + CRC-32) and 8-byte trailer (<code>ENDSTEG!</code>) verify integrity.
+      Downloaded PNGs export raw lossless pixels without the X-Ray visualization overlay.
+    </p>
+  </article>
+
+  <script is:inline src="/assets/js/steganography-codec.js" data-astro-rerun></script>
+  <script>
+    import { initStegWorkbench } from '../../scripts/demos/steg-workbench';
+    initStegWorkbench();
+    document.addEventListener('astro:page-load', initStegWorkbench);
+  </script>
+</FpvShellLayout>
+
+<style>
+  .steg-bench {
+    margin: 24px 0 36px;
+  }
+
+  .steg-carrier-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .steg-presets-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .steg-presets-group .hw-btn,
+  .steg-upload-compact .hw-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.76rem;
+  }
+
+  .steg-xray-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 280px;
+    background: #020604;
+    border: 1px solid var(--line-strong);
+    overflow: hidden;
+    cursor: ew-resize;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .steg-xray-stage canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 410px;
+    width: auto;
+    height: auto;
+  }
+
+  .xray-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--phosphor);
+    box-shadow: 0 0 12px var(--phosphor);
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+  }
+
+  .xray-knob {
+    padding: 3px 7px;
+    background: #040c07;
+    border: 1px solid var(--phosphor);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--phosphor);
+    white-space: nowrap;
+  }
+
+  .stage-tag {
+    position: absolute;
+    top: 8px;
+    font-size: 0.62rem;
+    pointer-events: none;
+  }
+
+  .stage-tag.left {
+    left: 10px;
+    color: var(--osd-white);
+  }
+
+  .stage-tag.right {
+    right: 10px;
+    color: var(--phosphor);
+  }
+
+  .xray-slider-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .xray-slider-row input[type='range'] {
+    width: 100%;
+    accent-color: var(--phosphor);
+  }
+
+  .msg-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .msg-label-row label {
+    margin: 0 !important;
+  }
+
+  .mini-fill-btn {
+    min-height: 26px;
+    padding: 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    border-color: var(--warn);
+    color: var(--warn);
+    background: rgba(255, 176, 32, 0.08);
+    box-shadow: none;
+  }
+
+  .steg-sub {
+    margin: 0 0 12px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+</style>

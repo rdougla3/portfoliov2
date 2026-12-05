@@ -1,69 +1,68 @@
-# Ross Douglas portfolio
+# Ross Douglas Portfolio
 
-A personal portfolio featuring professional experience, photography and interactive
-machine-learning and browser experiments.
+An interactive Analog / HDZero FPV × Hardware Lab portfolio featuring professional experience, makerspace builds, and live machine-learning, systems, and multi-agent verification workbenches.
 
 **Live site:** https://portfolio.observalabs.link/
 
-## Projects
+## Workbenches & Features
 
-- **Collision Lab:** an interactive physics environment with simulation, dataset
-  collection and neural-network training through a Node/Python backend.
-- **GAN MNIST:** handwritten-digit generation using a pretrained GAN, with
-  inference performed entirely in the browser.
-- **Binary fuzzer:** a browser-based exploration of mutation and binary inputs.
-- **Image steganography:** encoding and recovering messages inside images locally
-  in the browser.
+- **SME Research Verifier Agent (`/projects/research-agent/`):** Multi-round web search, gap synthesis, APA7 report generation, and deterministic + LLM claim-level citation verification running natively on Cloudflare Workers + Vertex AI + Tavily. Includes 4 free Flight-Recorder demo replays plus pass-gated live SSE execution.
+- **Collision Lab (`/projects/collision-lab/`):** Interactive LiDAR steering preview and airlock to a full-stack TypeScript + Python/PyTorch robotics simulator.
+- **GAN MNIST Latent Synthesizer (`/projects/gan-mnist/`):** A 2.45M-parameter PyTorch generator reconstructed in `Float32Array` tensors (~2ms/pass) for 60fps `slerp` latent-space drift and 2D subspace scrubbing.
+- **Mutation Binary Fuzzer (`/projects/binary-fuzzer/`):** Deterministic `XorShift32` binary mutator with speed throttling, single-step inspection, byte heatmaps, and `SIGSEGV` crash reproduction artifacts.
+- **Image Steganography & LSB X-Ray (`/projects/steganography/`):** CRC-32 framed UTF-8 encoding inside the 2 least-significant RGB bits with a draggable Bit-Plane Neon X-Ray scanner.
+- **Makerspace Cutting-Mat (`/about/`) & OSD Playground (`/playground/`):** Curated, EXIF-sanitized hobby workbench with `2.4×` Optical Loupe, 5-stage BK Dilemma / KEA split-keyboard story deck, WebGL2 flight-grid shader tuner, and opt-in procedural Web Audio synth.
 
-The site also includes a résumé, professional experience and a photo gallery.
+Shareable URL overrides: append `?vtx=bench` (clean/no-motion recruiter view), `?vtx=hdzero` (default crisp digital OSD), or `?vtx=analog` (5.8GHz barrel warp, chroma bleed, and multipath tearing) to any URL.
 
 ## Architecture
 
-Cloudflare Worker `ross-portfolio` serves generated pages and static assets.
-Backend requests pass through Cloudflare Tunnel to a local Nginx gateway, with
-Collision Lab running in a separate container. The GAN model is downloaded on
-demand from the backend and cached at the edge; inference remains client-side.
-Browser-owned experiments are stored locally in the browser.
-
 ```mermaid
 flowchart TD
-    Repo["GitHub: rdougla3/portfolio"] -->|"push main"| Builds["Cloudflare Workers Builds"]
-    Builds -->|"build and deploy"| Worker["Worker: ross-portfolio"]
+    Repo["GitHub: rdougla3/portfolio"] -->|"push main"| Builds["Cloudflare Workers Builds (Astro Static -> dist/)"]
+    Builds -->|"deploy"| Worker["Cloudflare Worker: ross-portfolio"]
     Browser["Browser: portfolio.observalabs.link"] --> Worker
 
-    subgraph Cloudflare["Cloudflare"]
-        Worker -->|"pages, photos, CSS and browser demos"| Assets["Worker Static Assets"]
-        Worker -->|"backend requests through existing zone Route"| Tunnel["Cloudflare Tunnel"]
+    subgraph Cloudflare["Cloudflare Edge"]
+        Worker -->|"HTML, WOFF2, WebGL2, Audio, Photos"| Assets["Workers Static Assets"]
+        Worker -->|"/api/research/* (SSE + HTMLRewriter)"| Agent["SME Research Agent (Vertex AI + Tavily)"]
+        Agent -->|"burst + per-pass & monthly caps"| Guard["Rate Limit + QuotaGuard SQLite DO"]
+        Worker -->|"/lab/* and versioned GAN weights"| Tunnel["Cloudflare Tunnel"]
     end
 
-    subgraph Server["Local server"]
-        Tunnel --> Gateway["portfolio container: Nginx gateway"]
-        Gateway -->|"lab UI, modules and uncached API"| Lab["collision-lab container: Node and Python/PyTorch"]
-        Gateway --> Weights["GAN weights: versioned model file"]
-        Lab --> Runtime["Persistent volume: portfolio_collision-runtime"]
+    subgraph Server["Dedicated Local Server"]
+        Tunnel --> Gateway["Nginx Gateway"]
+        Gateway --> Lab["collision-lab container: Node + PyTorch"]
+        Gateway --> Weights["51 MiB GAN Generator Weights"]
     end
-
-    Weights -.->|"download on demand; cache versioned responses at the edge"| Browser
-    Browser --> Local["Browser: GAN inference, fuzzing, steganography and experiment storage"]
 ```
 
-Frontend deployments are independent of the local containers. Static portfolio
-pages remain available when the backend is offline; Collision Lab operations and
-uncached model downloads depend on the backend connection.
+## Worker Secrets & Recruiter Access Passes
 
-## Source structure
+Paid live endpoints (`/api/research/run`) are protected by stateless HMAC-SHA256 signed URL passes (`?pass=...`), Cloudflare's PoP rate limiter (`4 runs / 60s`), and the `QuotaGuard` SQLite Durable Object (per-pass run budget + global monthly circuit breaker).
+
+Configure secrets once on Cloudflare Workers:
+
+```bash
+npm run mint-pass -- --gen-secret
+npx wrangler secret put ACCESS_SIGNING_SECRET
+npx wrangler secret put VERTEX_API_KEY
+npx wrangler secret put TAVILY_API_KEY
+```
+
+Mint a time-limited, quota-capped recruiter URL locally (no database write required):
+
+```bash
+ACCESS_SIGNING_SECRET="<your-secret>" npm run mint-pass -- --label "recruiter-name" --days 30 --quota 25 --vtx hdzero
+```
+
+## Source Structure
 
 | Path | Purpose |
 | --- | --- |
-| `content/` | Page content, templates, résumé data, photographs and browser demos |
-| `site.css` | Shared site styling |
-| `build.mjs` | Static page generation with LiquidJS, Markdown and YAML |
-| `cloudflare/` | Worker request routing and static response headers |
-| `gan-model.json` | Versioned model URL, size and SHA-256 descriptor |
-| `scripts/check-photo-metadata.mjs` | Photo metadata validation during builds |
-| `wrangler.json` | Worker and static asset configuration |
-
-The frontend uses Node.js 22 and npm. Cloudflare Workers Builds generates and
-deploys the site from `main`. The model weights and backend services are maintained
-separately from this repository. Photographs retain rendering information while
-excluding location, capture-time and camera metadata.
+| `src/` | Astro pages, persistent FPV HUD shell, WebGL2 shaders, Motion spring primitives, and demo workbenches |
+| `public/` | Metadata-sanitized photographs, WebP previews, muted motion loops, and codec scripts |
+| `cloudflare/` | TypeScript Worker (`worker.ts`), `QuotaGuard` SQLite Durable Object, HMAC pass verifier, `research-agent` SSE graph, and static `_headers` |
+| `scripts/` | `check-photo-metadata.mjs` (EXIF/XMP sanitizer gate) and `mint-access-pass.mjs` |
+| `gan-model.json` | Versioned GAN weights URL, byte size, and SHA-256 integrity descriptor |
+| `wrangler.json` | Worker, Static Assets, Durable Object, and Rate Limit configuration |

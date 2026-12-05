@@ -1,0 +1,201 @@
+---
+import { PROJECTS, type ProjectSummary } from '../../data/projects';
+
+interface Props {
+  projects?: ProjectSummary[];
+}
+
+const { projects = PROJECTS } = Astro.props;
+const isOddCount = projects.length % 2 === 1;
+
+const camSpecs: Record<string, { cam: string; w: number; h: number; badge: string }> = {
+  'research-agent': { cam: 'CAM 01 · SME_GRAPH', w: 260, h: 110, badge: 'LIVE AGENT' },
+  'collision-lab': { cam: 'CAM 02 · LIDAR_ARENA', w: 220, h: 96, badge: 'PYTORCH + TS' },
+  'gan-mnist': { cam: 'CAM 03 · GAN_LATENT', w: 28, h: 28, badge: '2.45M PARAMS' },
+  'binary-fuzzer': { cam: 'CAM 04 · XOR_FUZZER', w: 180, h: 86, badge: 'CRASH HUNTER' },
+  steganography: { cam: 'CAM 05 · LSB_XRAY', w: 190, h: 90, badge: '6-BIT / PX' },
+};
+---
+
+<div class="dvr-matrix" data-dvr-matrix data-odd={isOddCount ? 'true' : 'false'}>
+  {projects.map((p, idx) => {
+    const spec = camSpecs[p.slug] ?? { cam: `CAM 0${idx + 1} · MODULE`, w: 180, h: 90, badge: 'INTERACTIVE' };
+    return (
+      <a href={`/projects/${p.slug}/`} class="dvr-card" data-tilt-card data-hud-reveal>
+        <div class="dvr-screen" transition:name={`proj-frame-${p.slug}`}>
+          <canvas width={spec.w} height={spec.h} data-feed-canvas={p.slug} aria-hidden="true"></canvas>
+          <span class="osd-text dvr-cam-label">{spec.cam}</span>
+          <span class="osd-mono dvr-index">CH·0{idx + 1}</span>
+          <span class="osd-mono dvr-raf-badge" data-feed-raf={p.slug}>{spec.badge}</span>
+        </div>
+
+        <div class="dvr-body">
+          <div class="dvr-meta-row">
+            <span class="meta">{p.tech}</span>
+            <span class="dvr-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h2 transition:name={`proj-title-${p.slug}`}>{p.name}</h2>
+          <p>{p.desc}</p>
+        </div>
+      </a>
+    );
+  })}
+</div>
+
+<script>
+  import { initProjectMonitors } from '../../scripts/project-monitors';
+  initProjectMonitors();
+  document.addEventListener('astro:page-load', () => {
+    initProjectMonitors();
+  });
+</script>
+
+<style>
+  /* Scales cleanly from 4 cards (2x2) to 5 cards (Flagship full-width card + 2x2 below!) */
+  .dvr-matrix {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+  }
+
+  .dvr-matrix[data-odd='true'] > .dvr-card:first-child {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .dvr-card {
+    display: grid;
+    grid-template-rows: 176px 1fr;
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    backdrop-filter: blur(var(--hud-blur));
+    clip-path: var(--chamfer-panel);
+    text-decoration: none;
+    color: var(--text);
+    overflow: hidden;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+    will-change: transform;
+  }
+
+  .dvr-matrix[data-odd='true'] > .dvr-card:first-child {
+    grid-template-rows: auto;
+    min-height: 220px;
+  }
+
+  .dvr-card:hover {
+    border-color: var(--phosphor);
+    box-shadow: 0 20px 42px rgba(0, 0, 0, 0.65), 0 0 24px rgba(166, 255, 77, 0.18);
+    text-shadow: none;
+  }
+
+  .dvr-screen {
+    position: relative;
+    background: #020503;
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .dvr-matrix[data-odd='true'] > .dvr-card:first-child .dvr-screen {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .dvr-screen canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    image-rendering: pixelated;
+  }
+
+  .dvr-cam-label {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    color: var(--phosphor);
+  }
+
+  .dvr-index {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 0.66rem;
+    color: var(--osd-white);
+    padding: 2px 6px;
+    background: rgba(3, 8, 5, 0.8);
+    border: 1px solid var(--line);
+  }
+
+  .dvr-raf-badge {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    font-size: 0.62rem;
+    padding: 2px 6px;
+    background: rgba(3, 8, 5, 0.85);
+    border: 1px solid var(--line);
+    color: var(--phosphor);
+  }
+
+  .dvr-raf-badge[data-paused='true'] {
+    color: var(--warn);
+    border-color: rgba(255, 176, 32, 0.45);
+  }
+
+  .dvr-body {
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .dvr-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .dvr-meta-row .meta {
+    color: var(--phosphor);
+    font-size: 0.72rem;
+  }
+
+  .dvr-arrow {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    color: var(--phosphor);
+    transition: transform 150ms ease;
+  }
+
+  .dvr-card:hover .dvr-arrow {
+    transform: translate(3px, -3px);
+  }
+
+  .dvr-body h2 {
+    margin: 2px 0 4px;
+    font-size: 1.45rem;
+    color: var(--osd-white);
+  }
+
+  .dvr-body p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  @media (max-width: 820px) {
+    .dvr-matrix,
+    .dvr-matrix[data-odd='true'] > .dvr-card:first-child {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dvr-matrix[data-odd='true'] > .dvr-card:first-child .dvr-screen {
+      height: 176px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+</style>

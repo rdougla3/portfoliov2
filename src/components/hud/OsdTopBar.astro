@@ -1,0 +1,313 @@
+---
+import { VTX_CHANNELS } from '../../scripts/state/vtx-store';
+const NAV_CHANNELS = VTX_CHANNELS.filter((ch) => ch.id !== 'R8');
+---
+
+<header class="osd-topbar" data-osd-topbar transition:persist="fpv-topbar" aria-label="FPV OSD Telemetry and Navigation">
+  <div class="osd-topbar-inner">
+    <a class="osd-callsign" href="/" data-osd-callsign>
+      <span class="osd-arm-led" aria-hidden="true"></span>
+      <span class="osd-text">[ROSS_DOUGLAS]</span>
+      <span class="osd-freq osd-mono" data-osd-freq>R1·5658</span>
+    </a>
+
+    <nav class="osd-channels" aria-label="VTX Channel Navigation">
+      {NAV_CHANNELS.map((ch) => (
+        <a
+          href={ch.href}
+          class="osd-ch-link"
+          data-ch-id={ch.id}
+        >
+          <span class="ch-code">{ch.id}</span>
+          <span class="ch-label">{ch.label}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="osd-controls" role="group" aria-label="VTX Link and Audio Synth Controls">
+      <div class="vtx-switch" role="radiogroup" aria-label="VTX Signal Mode">
+        <button type="button" class="vtx-opt" data-set-vtx="bench" role="radio" aria-checked="false" title="Clean dark UI, minimal motion">
+          BENCH
+        </button>
+        <button type="button" class="vtx-opt is-active" data-set-vtx="hdzero" role="radio" aria-checked="true" title="Crisp digital OSD + scanline sparkle bursts">
+          HDZERO
+        </button>
+        <button type="button" class="vtx-opt" data-set-vtx="analog" role="radio" aria-checked="false" title="Full 5.8GHz barrel warp, multipath tearing & CRT chroma">
+          ANALOG
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="audio-arm-btn"
+        data-toggle-audio
+        aria-pressed="false"
+        title="Opt-in procedural ESC/VTX Web Audio synthesizer"
+      >
+        <span class="audio-dot" aria-hidden="true"></span>
+        <span data-audio-label>AUDIO: SAFE</span>
+      </button>
+
+      <div class="osd-pack-readout osd-mono" aria-live="off">
+        <span class="osd-cell" data-osd-cell>4.16V</span>
+        <span class="osd-sep">/</span>
+        <span class="osd-amps" data-osd-amps>6.4A</span>
+        <span class="osd-sep">·</span>
+        <span class="osd-fps" data-osd-fps>60FPS</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .osd-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: rgba(5, 10, 7, 0.86);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  .osd-topbar-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .osd-callsign {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+  }
+
+  .osd-callsign:hover {
+    border-color: var(--line);
+    background: rgba(166, 255, 77, 0.06);
+  }
+
+  .osd-arm-led {
+    width: 8px;
+    height: 8px;
+    background: var(--phosphor);
+    box-shadow: 0 0 10px var(--phosphor);
+  }
+
+  .osd-freq {
+    font-size: 0.72rem;
+    color: var(--phosphor);
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    background: rgba(166, 255, 77, 0.08);
+  }
+
+  .osd-channels {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .osd-ch-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border: 1px solid transparent;
+    clip-path: var(--chamfer-xs);
+    transition: color 130ms ease, background 130ms ease, border-color 130ms ease;
+  }
+
+  .osd-ch-link .ch-code {
+    color: var(--phosphor);
+    opacity: 0.75;
+    font-size: 0.68rem;
+  }
+
+  .osd-ch-link:hover {
+    color: var(--osd-white);
+    border-color: var(--line);
+    background: rgba(166, 255, 77, 0.07);
+    text-shadow: none;
+  }
+
+  .osd-ch-link.is-active {
+    color: #050d07;
+    background: var(--phosphor);
+    border-color: var(--phosphor-bright);
+    text-shadow: none;
+  }
+
+  .osd-ch-link.is-active .ch-code {
+    color: #050d07;
+    opacity: 1;
+    font-weight: 700;
+  }
+
+  .osd-ch-link.is-bench-ch {
+    border-color: rgba(255, 176, 32, 0.35);
+  }
+
+  .osd-ch-link.is-bench-ch .ch-code {
+    color: var(--warn);
+  }
+
+  .osd-ch-link.is-bench-ch.is-active {
+    background: var(--warn);
+    border-color: #ffd074;
+    color: #140b00;
+  }
+
+  .osd-ch-link.is-bench-ch.is-active .ch-code {
+    color: #140b00;
+  }
+
+  .osd-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .vtx-switch {
+    display: inline-flex;
+    padding: 2px;
+    background: #040806;
+    border: 1px solid var(--line-strong);
+    gap: 2px;
+  }
+
+  .vtx-opt {
+    min-height: 28px;
+    padding: 4px 9px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border: 0;
+    clip-path: none;
+    box-shadow: none;
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .vtx-opt:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+    color: var(--osd-white);
+    background: rgba(166, 255, 77, 0.1);
+  }
+
+  .vtx-opt.is-active {
+    background: var(--phosphor);
+    color: #040c06;
+  }
+
+  .vtx-opt[data-set-vtx='analog'].is-active {
+    background: var(--warn);
+    color: #170d00;
+  }
+
+  .audio-arm-btn {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    background: #040806;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    box-shadow: none;
+  }
+
+  .audio-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted-dim);
+  }
+
+  .audio-arm-btn.is-armed {
+    border-color: var(--warn);
+    color: var(--warn);
+    background: rgba(255, 176, 32, 0.12);
+  }
+
+  .audio-arm-btn.is-armed .audio-dot {
+    background: var(--warn);
+    box-shadow: 0 0 8px var(--warn);
+  }
+
+  .osd-pack-readout {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    background: rgba(3, 6, 4, 0.9);
+    border: 1px solid var(--line);
+    font-size: 0.72rem;
+    color: var(--osd-white);
+  }
+
+  .osd-pack-readout.is-warn {
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+
+  .osd-pack-readout.is-crit {
+    border-color: var(--crit);
+    color: var(--crit);
+  }
+
+  .osd-sep {
+    color: var(--muted-dim);
+  }
+
+  @media (max-width: 1040px) {
+    .osd-pack-readout {
+      display: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .osd-topbar-inner {
+      padding: 8px 12px;
+      gap: 8px;
+    }
+
+    .osd-channels {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .osd-ch-link {
+      flex: 1;
+      justify-content: center;
+      padding: 5px 6px;
+      font-size: 0.68rem;
+    }
+
+    .osd-ch-link .ch-code {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,483 @@
+---
+import YAML from 'yaml';
+import FpvShellLayout from '../layouts/FpvShellLayout.astro';
+import rawResume from '../data/resume.yml?raw';
+
+interface ResumeData {
+  name: string;
+  headline: string;
+  location?: string;
+  email?: string;
+  phone?: string;
+  website: { label: string; url: string };
+  summary: string;
+  experience: Array<{ title: string; organization: string; dates: string; highlights: string[] }>;
+  additional_experience: Array<{ title: string; organization: string; dates?: string; description?: string }>;
+  skills: Array<{ label: string; items: string }>;
+  education: Array<{ degree: string; institution: string; date: string }>;
+  leadership: string[];
+}
+
+const resume = YAML.parse(rawResume) as ResumeData;
+const telHref = resume.phone ? `tel:${resume.phone.replace(/[\s()-]/g, '')}` : '';
+---
+
+<FpvShellLayout title="Experience" extraHead="resume">
+  <!-- SCREEN HUD VIEW: Tactical Career Timeline & Capability Matrix -->
+  <div class="exp-hud-screen" data-exp-hud>
+    <div class="exp-header-row" data-hud-reveal>
+      <div>
+        <p class="eyebrow">CH R3 · 5732 MHZ // OPERATIONAL DOSSIER &amp; PLATFORM ENGINEERING</p>
+        <h1>Experience</h1>
+      </div>
+
+      <div class="exp-actions">
+        <button class="hw-btn primary" type="button" data-print-resume>Save ATS PDF ⎙</button>
+        <button class="hw-btn" type="button" data-copy-bench-link title="Copy clean ?vtx=bench link for recruiters">
+          Copy Clean Link (?vtx=bench)
+        </button>
+      </div>
+    </div>
+
+    <!-- Executive Summary Banner -->
+    <section class="hw-panel exp-summary-panel" data-hud-reveal>
+      <div class="hw-panel-header">
+        <span>00 // MISSION BRIEF · {resume.name.toUpperCase()}</span>
+        <span class="osd-badge">{resume.location?.toUpperCase() ?? 'DALLAS, TX'}</span>
+      </div>
+      <p class="exp-summary-lead">{resume.summary}</p>
+      <div class="exp-contact-chips osd-mono">
+        {resume.email && <a href={`mailto:${resume.email}`}>{resume.email} ↗</a>}
+        <a href="https://github.com/rdougla3">github.com/rdougla3 ↗</a>
+        <span>NOTE: Save ATS PDF exports a clean white 8.5×11&quot; print sheet (disable browser headers/footers).</span>
+      </div>
+    </section>
+
+    <!-- Primary Engineering Timeline -->
+    <section class="exp-timeline" aria-label="Primary Engineering Experience">
+      {resume.experience.map((role, idx) => (
+        <article class="exp-node" data-hud-reveal>
+          <div class="node-rail" aria-hidden="true">
+            <span class="node-dot"></span>
+            <span class="node-line"></span>
+          </div>
+
+          <div class="hw-panel node-card" data-tilt-card>
+            <div class="hw-panel-header">
+              <span>0{idx + 1} // {role.organization.toUpperCase()}</span>
+              <span class="osd-mono node-dates">{role.dates}</span>
+            </div>
+            <h2>{role.title}</h2>
+            <ul class="node-highlights">
+              {role.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <!-- Skills, Education, Additional Experience & Leadership Bento -->
+    <div class="exp-bento-2">
+      <div class="exp-col-stack">
+        <section class="hw-panel" data-hud-reveal>
+          <div class="hw-panel-header">
+            <span>TECHNICAL CAPABILITIES</span>
+            <span class="osd-badge">STACK</span>
+          </div>
+          <div class="skill-groups">
+            {resume.skills.map((skill) => (
+              <div class="skill-group">
+                <h3>{skill.label}</h3>
+                <div class="skill-chips">
+                  {skill.items.split(',').map((chip) => (
+                    <span class="skill-chip osd-mono">{chip.trim()}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="hw-panel" data-hud-reveal>
+          <div class="hw-panel-header">
+            <span>ADDITIONAL ENGINEERING &amp; PROJECTS</span>
+            <span class="osd-badge">ARCHIVE</span>
+          </div>
+          <div class="addl-list">
+            {resume.additional_experience.map((role) => (
+              <div class="addl-item">
+                <div class="addl-top">
+                  <strong>{role.title} · {role.organization}</strong>
+                  {role.dates && <span class="osd-mono">{role.dates}</span>}
+                </div>
+                {role.description && <p>{role.description}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <div class="exp-col-stack">
+        <section class="hw-panel" data-hud-reveal>
+          <div class="hw-panel-header">
+            <span>EDUCATION &amp; GRADUATE CREDENTIALS</span>
+            <span class="osd-badge">ASU</span>
+          </div>
+          <div class="edu-list">
+            {resume.education.map((edu) => (
+              <div class="edu-item">
+                <strong>{edu.degree}</strong>
+                <span>{edu.institution}</span>
+                <span class="osd-mono edu-date">{edu.date}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="hw-panel" data-hud-reveal>
+          <div class="hw-panel-header warn">
+            <span>COMMUNITY &amp; TECHNICAL LEADERSHIP</span>
+            <span class="osd-badge warn">MAKERSPACE</span>
+          </div>
+          <ul class="node-highlights">
+            {resume.leadership.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT-ONLY ATS WHITE RESUME SHEET (Used when clicking Save ATS PDF or Ctrl+P) -->
+  <div class="resume-print-only">
+    <article class="resume-sheet" aria-label={`${resume.name} printable resume`}>
+      <header class="resume-heading">
+        <div class="resume-heading-details">
+          <div class="resume-identity">
+            <h2>{resume.name}</h2>
+            <p class="resume-headline">{resume.headline}</p>
+            {resume.location && <p class="resume-location">{resume.location}</p>}
+          </div>
+          <ul class="resume-contact" aria-label="Contact details">
+            {resume.email && (
+              <li>
+                <a href={`mailto:${resume.email}`}>{resume.email}</a>
+              </li>
+            )}
+            {resume.phone && (
+              <li>
+                <a href={telHref}>{resume.phone}</a>
+              </li>
+            )}
+            <li>
+              <a href={resume.website.url}>{resume.website.label}</a>
+            </li>
+          </ul>
+        </div>
+        <p class="resume-summary">{resume.summary}</p>
+      </header>
+
+      <section class="resume-section" aria-labelledby="resume-experience">
+        <h3 id="resume-experience">Experience</h3>
+        {resume.experience.map((role) => (
+          <div class="resume-entry">
+            <div class="resume-entry-heading">
+              <h4>
+                {role.title} <span>· {role.organization}</span>
+              </h4>
+              <p class="resume-date">{role.dates}</p>
+            </div>
+            <ul>
+              {role.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      <section class="resume-section" aria-labelledby="resume-additional-experience">
+        <h3 id="resume-additional-experience">Additional Experience</h3>
+        {resume.additional_experience.map((role) => (
+          <p class="resume-entry">
+            <strong>
+              {role.title} · {role.organization}
+            </strong>
+            {role.dates ? ` (${role.dates})` : ''}
+            {role.description ? `. ${role.description}` : ''}
+          </p>
+        ))}
+      </section>
+
+      <section class="resume-section" aria-labelledby="resume-skills">
+        <h3 id="resume-skills">Technical Skills</h3>
+        {resume.skills.map((skill) => (
+          <p>
+            <strong>{skill.label}:</strong> {skill.items}
+          </p>
+        ))}
+      </section>
+
+      <section class="resume-section" aria-labelledby="resume-education">
+        <h3 id="resume-education">Education</h3>
+        {resume.education.map((edu) => (
+          <div class="resume-entry resume-entry-heading">
+            <h4>
+              {edu.degree} <span>· {edu.institution}</span>
+            </h4>
+            <p class="resume-date">{edu.date}</p>
+          </div>
+        ))}
+      </section>
+
+      <section class="resume-section" aria-labelledby="resume-leadership">
+        <h3 id="resume-leadership">Leadership</h3>
+        <ul>
+          {resume.leadership.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    </article>
+  </div>
+
+  <script>
+    import { getFpvStore } from '../scripts/state/vtx-store';
+
+    function initExperienceHud() {
+      const root = document.querySelector<HTMLElement>('[data-exp-hud]');
+      if (!root || root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      root.querySelector<HTMLButtonElement>('[data-print-resume]')?.addEventListener('click', () => {
+        window.print();
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-copy-bench-link]')?.addEventListener('click', async () => {
+        const cleanUrl = `${window.location.origin}/experience/?vtx=bench`;
+        try {
+          await navigator.clipboard.writeText(cleanUrl);
+          getFpvStore().flashAlert('COPIED ?VTX=BENCH RECRUITER URL', 'none', 1800);
+        } catch {
+          window.location.search = '?vtx=bench';
+        }
+      });
+    }
+
+    initExperienceHud();
+    document.addEventListener('astro:page-load', initExperienceHud);
+  </script>
+</FpvShellLayout>
+
+<style>
+  @media screen {
+    .resume-print-only {
+      display: none !important;
+    }
+  }
+
+  @media print {
+    .exp-hud-screen {
+      display: none !important;
+    }
+
+    .resume-print-only {
+      display: block !important;
+    }
+  }
+
+  .exp-header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 20px 0 24px;
+  }
+
+  .exp-header-row h1 {
+    margin-bottom: 0;
+  }
+
+  .exp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .exp-summary-panel {
+    margin-bottom: 28px;
+  }
+
+  .exp-summary-lead {
+    margin: 0 0 16px;
+    font-size: 1.12rem;
+    color: var(--osd-white);
+    max-width: 860px;
+  }
+
+  .exp-contact-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  /* Timeline */
+  .exp-timeline {
+    display: grid;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .exp-node {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .node-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 10px;
+  }
+
+  .node-dot {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--phosphor);
+    background: var(--void);
+    box-shadow: 0 0 12px var(--phosphor);
+    flex-shrink: 0;
+  }
+
+  .node-line {
+    width: 2px;
+    flex: 1;
+    margin-top: 6px;
+    background: linear-gradient(to bottom, var(--phosphor), rgba(166, 255, 77, 0.08));
+  }
+
+  .node-card h2 {
+    margin: 0 0 12px;
+    font-size: 1.45rem;
+  }
+
+  .node-dates {
+    font-size: 0.72rem;
+    color: var(--osd-white);
+  }
+
+  .node-highlights {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+    color: #ccd9d0;
+  }
+
+  .node-highlights li::marker {
+    color: var(--phosphor);
+  }
+
+  /* Bento */
+  .exp-bento-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .exp-col-stack {
+    display: grid;
+    gap: 20px;
+  }
+
+  .skill-groups {
+    display: grid;
+    gap: 16px;
+  }
+
+  .skill-group h3 {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    color: var(--phosphor);
+  }
+
+  .skill-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .skill-chip {
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    background: var(--void-deep);
+    font-size: 0.73rem;
+    color: var(--osd-white);
+  }
+
+  .addl-list,
+  .edu-list {
+    display: grid;
+    gap: 14px;
+  }
+
+  .addl-item,
+  .edu-item {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    background: var(--void-deep);
+    display: grid;
+    gap: 4px;
+  }
+
+  .addl-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .addl-top strong,
+  .edu-item strong {
+    color: var(--osd-white);
+    font-size: 0.94rem;
+  }
+
+  .addl-top span,
+  .edu-date {
+    font-size: 0.72rem;
+    color: var(--phosphor);
+  }
+
+  .addl-item p,
+  .edu-item span:not(.edu-date) {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .exp-bento-2 {
+      grid-template-columns: 1fr;
+    }
+
+    .exp-node {
+      grid-template-columns: 1fr;
+    }
+
+    .node-rail {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,376 @@
+# Curated Makerspace Cutting-Mat Media & Build Stories
+# All assets in public/photos/, public/assets/images/album/, and public/assets/video/ are metadata-sanitized.
+
+categories:
+  - id: all
+    code: ALL
+    label: Full Workbench
+    note: "Drag prints around the cutting mat, hover to inspect, or click any frame to open the 2.4× optical loupe. Select a channel to deal a specific discipline forward."
+  - id: keyboard
+    code: KB·05
+    label: Split Keyboard Build
+    note: "5-stage Bastard Keyboards (BK) Dilemma split build—PCBs fabricated via JLCPCB from the open-source schematic, hand-soldered fine-pitch SMD & Cirque trackpad, and self-made KEA remix resin keycaps contributed back upstream."
+  - id: fpv
+    code: FPV
+    label: FPV & Micro-Solder
+    note: "5-inch carbon race quads, brushless tinywhoops, microscope pad work, and Betaflight bench tuning. Drone/RC SIG Lead at the Dallas Makerspace."
+  - id: fab
+    code: FAB
+    label: Makerspace & Homelab
+    note: "CO2 gantry laser cutting, NVMe ARM SBC clusters, and custom FDM/SLA fabrication. 3D Fabrication Vice Chair at the Dallas Makerspace."
+  - id: minis
+    code: MINIS
+    label: Miniatures & Props
+    note: "SLA resin printing, metallic studies, OSL fire effects, and weathered display pieces—from Titanfall mechs and Pacific Rim Jaegers to Balrogs and Halo props."
+  - id: climbing
+    code: CLIMB
+    label: Climbing & Alpine
+    note: "Desert sandstone spires, overhanging sport leads, long granite slab pitches, and alpine approaches."
+
+items:
+  # --- SPLIT KEYBOARD 5-STAGE STORY ---
+  - id: kb-01-solder
+    category: keyboard
+    story: split-keyboard
+    storyStep: 1
+    storyTotal: 5
+    stepTitle: "01 // BK Dilemma PCB & Fine-Pitch SMD"
+    kind: image
+    src: "/photos/kb-01-solder.jpg"
+    preview: "/assets/images/album/kb-01-solder.webp"
+    alt: "Hand-soldering a tiny fine-pitch FPC ribbon connector onto a JLCPCB-fabricated Bastard Keyboards Dilemma PCB"
+    caption: "Stage 01/05 — Ordered bare PCBs from JLCPCB using the open-source Bastard Keyboards (BK) Dilemma schematic (after navigating KiCad to pull together the BOM), then hand-soldered the fine-pitch FPC trackpad connector."
+    width: 1013
+    height: 1800
+
+  - id: kb-02-switches
+    category: keyboard
+    story: split-keyboard
+    storyStep: 2
+    storyTotal: 5
+    stepTitle: "02 // Switches, Encoder & TRRS"
+    kind: image
+    src: "/photos/kb-02-switches.jpg"
+    preview: "/assets/images/album/kb-02-switches.webp"
+    alt: "Both halves of a custom split keyboard populated with light-blue mechanical switches, rotary encoder, and coiled TRRS cable"
+    caption: "Stage 02/05 — Populating tactile switches, rotary encoder, controller headers, and coiled interconnect."
+    width: 1350
+    height: 1800
+
+  - id: kb-03-keycaps
+    category: keyboard
+    story: split-keyboard
+    storyStep: 3
+    storyTotal: 5
+    stepTitle: "03 // Self-Made KEA Keycaps (OSS Remix)"
+    kind: image
+    src: "/photos/kb-03-keycaps.jpg"
+    preview: "/assets/images/album/kb-03-keycaps.webp"
+    alt: "Self-fabricated translucent blue SLA resin keycaps remixed from the open-source KEA profile with flood-painted engraved legends and clear acrylic lacquer seal"
+    caption: "Stage 03/05 — Fabricated the keycaps from scratch: started from the open-source KEA design, digitally engraved legends in Fusion 360, printed in translucent blue resin, flood-painted the legends, and sealed in clear acrylic lacquer to level the surface and prevent resin skin irritation (contributed the remix back upstream to KEA)."
+    width: 1350
+    height: 1800
+
+  - id: kb-04-desk
+    category: keyboard
+    story: split-keyboard
+    storyStep: 4
+    storyTotal: 5
+    stepTitle: "04 // Trackpad Integration & Desk Cutover"
+    kind: image
+    src: "/photos/kb-04-desk.jpg"
+    preview: "/assets/images/album/kb-04-desk.webp"
+    alt: "Completed custom split keyboard with blue keycaps and right-thumb circular trackpad sitting in front of a full-size keyboard"
+    caption: "Stage 04/05 — Finished split ergonomic build with integrated circular trackpad replacing the traditional full-size board."
+    width: 1800
+    height: 1350
+
+  - id: kb-05-underglow
+    category: keyboard
+    story: split-keyboard
+    storyStep: 5
+    storyTotal: 5
+    stepTitle: "05 // Frosted Acrylic Underglow"
+    kind: image
+    src: "/photos/kb-05-underglow.jpg"
+    preview: "/assets/images/album/kb-05-underglow.webp"
+    alt: "Underside of the split keyboard showing a frosted acrylic plate diffusing blue per-key LED underglow"
+    caption: "Stage 05/05 — Frosted bottom diffuser plate showing per-key blue LED matrix routing."
+    width: 1350
+    height: 1800
+
+  # --- FPV & RC ---
+  - id: fpv-betaflight-gyro
+    category: fpv
+    kind: video
+    videoSrc: "/assets/video/fpv-betaflight-gyro.mp4"
+    src: "/assets/images/album/fpv-betaflight-gyro.webp"
+    preview: "/assets/images/album/fpv-betaflight-gyro.webp"
+    alt: "Pitching and rolling a 5-inch carbon FPV drone in front of Betaflight Configurator as the 3D model tracks IMU attitude"
+    caption: "Bench check — Verifying Betaflight gyro/accelerometer orientation lock on a 5-inch carbon build."
+    width: 720
+    height: 1280
+
+  - id: fpv-gold-quad
+    category: fpv
+    kind: image
+    src: "/photos/fpv-gold-quad.jpg"
+    preview: "/assets/images/album/fpv-gold-quad.webp"
+    alt: "5-inch carbon and anodized gold FPV drone frame with exposed flight controller stack and brushless motors"
+    caption: "5-inch freestyle/race frame with exposed flight stack, ESCs, and aluminum camera cage."
+    width: 1800
+    height: 1800
+
+  - id: fpv-aio-solder
+    category: fpv
+    kind: image
+    src: "/photos/fpv-aio-solder.jpg"
+    preview: "/assets/images/album/fpv-aio-solder.webp"
+    alt: "Close-up of a diamond-shaped AIO flight controller clamped on the bench with multi-colored silicone wires soldered to pads"
+    caption: "Tinning and wiring multi-UART silicone leads on a compact whoop/toothpick AIO board."
+    width: 1350
+    height: 1800
+
+  - id: fpv-microscope-pads
+    category: fpv
+    kind: image
+    src: "/photos/fpv-microscope-pads.jpg"
+    preview: "/assets/images/album/fpv-microscope-pads.webp"
+    alt: "Digital soldering microscope screen magnified onto VTX, CAM, 5V, and UART pads above a micro drone frame"
+    caption: "Inspecting sub-millimeter VTX and camera UART pads under the digital microscope."
+    width: 1013
+    height: 1800
+
+  - id: fpv-field-pack
+    category: fpv
+    kind: image
+    src: "/photos/fpv-field-pack.jpg"
+    preview: "/assets/images/album/fpv-field-pack.webp"
+    alt: "5-inch quadcopter with blue tri-blade props strapped to a sticker-covered FPV gear backpack"
+    caption: "Race-day field pack loaded and strapped with a 5-inch tri-blade rig."
+    width: 1350
+    height: 1800
+
+  - id: fpv-tinywhoop
+    category: fpv
+    kind: image
+    src: "/photos/fpv-tinywhoop.jpg"
+    preview: "/assets/images/album/fpv-tinywhoop.webp"
+    alt: "Ducted brushless micro tinywhoop drone with canopy camera and linear VTX antenna held in hand"
+    caption: "Ultralight ducted indoor tinywhoop build ready for tight gate tracks."
+    width: 1350
+    height: 1800
+
+  # --- MAKERSPACE & HOMELAB FAB ---
+  - id: fab-laser-sparks
+    category: fab
+    kind: video
+    videoSrc: "/assets/video/fab-laser-sparks.mp4"
+    src: "/assets/images/album/fab-laser-sparks.webp"
+    preview: "/assets/images/album/fab-laser-sparks.webp"
+    alt: "CO2 gantry laser cutter head firing orange sparks while cutting intricate stencil lettering"
+    caption: "Dallas Makerspace — CO2 laser gantry firing through custom tabletop gaming stencils."
+    width: 720
+    height: 1280
+
+  - id: fab-laser-dinos
+    category: fab
+    kind: image
+    src: "/photos/fab-laser-dinos.jpg"
+    preview: "/assets/images/album/fab-laser-dinos.webp"
+    alt: "Dinosaur-shaped cutouts cleanly sliced on a sheet inside a Thunder Laser cutter bed"
+    caption: "Precision vector cutouts fresh off the honeycomb bed on the Thunder CO2 laser."
+    width: 1350
+    height: 1800
+
+  - id: fab-sbc-cluster
+    category: fab
+    kind: image
+    src: "/photos/fab-sbc-cluster.jpg"
+    preview: "/assets/images/album/fab-sbc-cluster.webp"
+    alt: "Stacked single-board computers fitted with Pineboards PCIe NVMe HatDrive expansion boards on brass standoffs"
+    caption: "Compact multi-node SBC homelab stack with PCIe NVMe HatDrive storage."
+    width: 1800
+    height: 1350
+
+  - id: fab-printed-mugs
+    category: fab
+    kind: image
+    src: "/photos/fab-printed-mugs.jpg"
+    preview: "/assets/images/album/fab-printed-mugs.webp"
+    alt: "Five colorful multi-part 3D-printed themed tankards and barrel mugs lined up on a desk"
+    caption: "Batch of multi-color FDM-printed custom tankards and fantasy/retro barrel mugs."
+    width: 1800
+    height: 1352
+
+  # --- MINIATURES & PROPS ---
+  - id: mini-titanfall-mech
+    category: minis
+    kind: image
+    src: "/photos/mini-titanfall-mech.jpg"
+    preview: "/assets/images/album/mini-titanfall-mech.webp"
+    alt: "Heavily weathered Titanfall mech miniature posed over dark rocky terrain on a painting workbench"
+    caption: "Weathered mech & cockpit build with chipped armor sponge-work and scenic slate base."
+    width: 1350
+    height: 1800
+
+  - id: mini-balrog
+    category: minis
+    kind: image
+    src: "/photos/mini-balrog.jpg"
+    preview: "/assets/images/album/mini-balrog.webp"
+    alt: "Winged Balrog miniature painted with glowing orange-yellow molten fire across its back and blade"
+    caption: "Balrog — molten fire OSL (object-source lighting) centerpiece study."
+    width: 1350
+    height: 1800
+
+  - id: mini-sauron-bust
+    category: minis
+    kind: image
+    src: "/photos/mini-sauron-bust.jpg"
+    preview: "/assets/images/album/mini-sauron-bust.webp"
+    alt: "Sauron armor bust painted in high-contrast dark steel metallic highlights"
+    caption: "Sauron — high-contrast forged steel & directional light study."
+    width: 1350
+    height: 1800
+
+  - id: mini-pirate-bust
+    category: minis
+    kind: image
+    src: "/photos/mini-pirate-bust.jpg"
+    preview: "/assets/images/album/mini-pirate-bust.webp"
+    alt: "Painted pirate captain bust featuring a sculpted octopus-tentacle beard and weathered tricorn hat"
+    caption: "Cursed pirate bust — organic warm highlights across sculpted tentacles vs. sea-worn leather."
+    width: 1800
+    height: 1800
+
+  - id: mini-winged-dragon
+    category: minis
+    kind: image
+    src: "/photos/mini-winged-dragon.jpg"
+    preview: "/assets/images/album/mini-winged-dragon.webp"
+    alt: "Fellbeast with Witch-king rider miniature perched atop a stone tower ruin plinth"
+    caption: "Fellbeast (Witch-king rider) — large-scale sculpt mounted atop a ruined stone tower plinth."
+    width: 1800
+    height: 1800
+
+  - id: mini-owl-skull
+    category: minis
+    kind: image
+    src: "/photos/mini-owl-skull.jpg"
+    preview: "/assets/images/album/mini-owl-skull.webp"
+    alt: "Detailed miniature of a dark-plumaged horned owl perched atop an aged human skull"
+    caption: "Fine feather layering and aged bone glazing on a skull-perched owl sculpt."
+    width: 1013
+    height: 1800
+
+  - id: mini-power-armor
+    category: minis
+    kind: image
+    src: "/photos/mini-power-armor.jpg"
+    preview: "/assets/images/album/mini-power-armor.webp"
+    alt: "Painted Fallout power armor miniature in brushed gunmetal steel holding a heavy rifle"
+    caption: "Brushed gunmetal & grime wash pass on a Fallout power-armor figure."
+    width: 1350
+    height: 1800
+
+  - id: mini-dragon-switchplate
+    category: minis
+    kind: image
+    src: "/photos/mini-dragon-switchplate.jpg"
+    preview: "/assets/images/album/mini-dragon-switchplate.webp"
+    alt: "Custom 3D-printed gothic stone archway light-switch cover flanked by purple and blue dragons"
+    caption: "Functional tabletop terrain for the wall — painted twin-dragon custom switchplate."
+    width: 1013
+    height: 1800
+
+  - id: mini-odst-magnum
+    category: minis
+    kind: image
+    src: "/photos/mini-odst-magnum.jpg"
+    preview: "/assets/images/album/mini-odst-magnum.webp"
+    alt: "Full-scale 3D-printed and painted sci-fi suppressed pistol prop replica with metallic slide and red laser dot detail"
+    caption: "Multi-piece 3D-printed, sanded, and airbrushed sci-fi prop replica."
+    width: 1800
+    height: 1800
+
+  - id: mini-jaeger-duo
+    category: minis
+    kind: image
+    src: "/photos/mini-jaeger-duo.jpg"
+    preview: "/assets/images/album/mini-jaeger-duo.webp"
+    alt: "Two painted Pacific Rim Jaeger mech models standing side by side on a hobby mat"
+    caption: "Cherno Alpha & Gipsy Danger — weathered heavy-metal mech duo."
+    width: 1800
+    height: 1800
+
+  - id: mini-sla-plate
+    category: minis
+    kind: image
+    src: "/photos/mini-sla-plate.jpg"
+    preview: "/assets/images/album/mini-sla-plate.webp"
+    alt: "Gloved hand holding an SLA resin printer build plate covered in freshly printed supported sci-fi parts"
+    caption: "Where the minis start — fresh high-detail photopolymer parts straight off the SLA build plate."
+    width: 1800
+    height: 1800
+
+  - id: mini-alien-macro
+    category: minis
+    kind: image
+    src: "/photos/mini-alien-macro.jpg"
+    preview: "/assets/images/album/mini-alien-macro.webp"
+    alt: "Macro shot of a purple-and-teal alien infantry miniature held over an out-of-focus squad on the workbench"
+    caption: "Tabletop squad batch-painting — chitin edge highlights in violet and seafoam."
+    width: 1350
+    height: 1800
+
+  # --- CLIMBING ---
+  - id: climb-steep-lead
+    category: climbing
+    kind: image
+    src: "/photos/climb-steep-lead.jpg"
+    preview: "/assets/images/album/climb-steep-lead.webp"
+    alt: "Climber clinging to a steep sunlit rock wall with quickdraws and rope trailing against a clear blue sky"
+    caption: "High on the sharp end — steep pocketed sport lead."
+    width: 1800
+    height: 1200
+
+  - id: climb-desert-spire
+    category: climbing
+    kind: image
+    src: "/photos/climb-desert-spire.jpg"
+    preview: "/assets/images/album/climb-desert-spire.webp"
+    alt: "Climber silhouetted near the summit arete of a towering desert sandstone spire"
+    caption: "Topping out an exposed desert sandstone tower."
+    width: 1800
+    height: 1200
+
+  - id: climb-granite-slab
+    category: climbing
+    kind: image
+    src: "/photos/climb-granite-slab.jpg"
+    preview: "/assets/images/album/climb-granite-slab.webp"
+    alt: "Orange lead rope running straight up a sunlit granite slab toward a climber under dramatic clouds"
+    caption: "Following the orange line up a long friction slab pitch."
+    width: 1350
+    height: 1800
+
+  - id: climb-twin-towers
+    category: climbing
+    kind: image
+    src: "/photos/climb-twin-towers.jpg"
+    preview: "/assets/images/album/climb-twin-towers.webp"
+    alt: "Hiker with climbing pack approaching a notch between two massive banded rock pinnacles"
+    caption: "Racking up on the approach gully below twin desert pinnacles."
+    width: 1800
+    height: 1013
+
+  - id: climb-alpine-falls
+    category: climbing
+    kind: image
+    src: "/photos/climb-alpine-falls.jpg"
+    preview: "/assets/images/album/climb-alpine-falls.webp"
+    alt: "Jagged alpine mountain ridge with lingering snowfields and twin waterfalls feeding a forested valley"
+    caption: "High-country alpine granite, snowmelt couloirs, and summer approach trails."
+    width: 1012
+    height: 1800

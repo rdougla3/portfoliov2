@@ -1,0 +1,216 @@
+---
+import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
+---
+
+<FpvShellLayout title="Mutation-Based Binary Fuzzer">
+  <a class="back" href="/projects/">← All projects</a>
+  <div class="page-heading" data-hud-reveal>
+    <p class="eyebrow">CH 03 // PYTHON · DETERMINISTIC PRNG · CRASH DISCOVERY</p>
+    <h1 transition:name="proj-title-binary-fuzzer">Mutation-Based Binary Fuzzer</h1>
+    <p class="lead">
+      Deterministic <code>XorShift32</code> payload mutator with per-byte heatmaps, playback speed throttling (so fast
+      1-iteration crashes can be inspected step-by-step), and reproducible <code>SIGSEGV</code> artifact dumps.
+    </p>
+  </div>
+
+  <article class="project-content">
+    <section class="hw-panel fuzz-bench" data-fuzzer-workbench transition:name="proj-frame-binary-fuzzer">
+      <div class="hw-panel-header">
+        <span>FUZZER ENGINE // 13% BYTE MUTATION · +10B / 500 ITER EPOCH</span>
+        <div class="vtx-switch" role="group" aria-label="Playback throttle">
+          <button type="button" class="vtx-opt" data-fuzz-speed="slow" title="1 iteration / 75ms">SLOW 1×</button>
+          <button type="button" class="vtx-opt is-active" data-fuzz-speed="tactical" title="7 iterations / frame">TACTICAL 7×</button>
+          <button type="button" class="vtx-opt" data-fuzz-speed="turbo" title="45 iterations / frame">TURBO 45×</button>
+        </div>
+      </div>
+
+      <div class="fuzz-controls-bar">
+        <label>
+          Target Binary
+          <select data-fuzzer-target></select>
+        </label>
+        <label>
+          PRNG Seed
+          <input type="number" min="1" step="1" value="1337" data-fuzzer-seed />
+        </label>
+        <label>
+          Budget (Max Iter)
+          <input type="number" min="100" max="20000" step="100" value="5000" data-fuzzer-iterations />
+        </label>
+        <div class="fuzz-action-btns">
+          <button class="hw-btn primary" type="button" data-run-fuzzer>Run Fuzzer ▶</button>
+          <button class="hw-btn" type="button" data-step-fuzzer title="Advance exactly 1 mutation iteration">Step +1</button>
+          <button class="hw-btn" type="button" data-reset-fuzzer title="Reset payload to [0x00]">Reset</button>
+        </div>
+      </div>
+
+      <!-- SIGSEGV Core-Dump Banner (revealed automatically when crashFound triggers!) -->
+      <div class="sigsegv-card" data-crash-card hidden role="status" aria-live="polite">
+        <div class="sigsegv-head">
+          <span class="osd-text osd-blink">** SIGSEGV (SIGNAL 11) // SEGMENTATION FAULT TRIGGERED **</span>
+          <span class="osd-badge crit">CORE DUMPED</span>
+        </div>
+        <div class="sigsegv-grid osd-mono">
+          <div><small>FAULT RIP</small><strong data-crash-rip>0x00007FF800000000</strong></div>
+          <div><small>PREDICATE HASH</small><strong data-crash-hash>0x00000000</strong></div>
+          <div class="sigsegv-cmd"><small>REPRODUCIBLE CLI</small><code data-crash-cmd></code></div>
+        </div>
+      </div>
+
+      <div class="fuzzer-layout">
+        <div class="fuzzer-output">
+          <div class="fuzzer-stats" aria-label="Fuzzer run statistics">
+            <span>
+              <strong data-fuzzer-status>READY // ARMED</strong>
+              <small>Engine Telemetry Status (amber/red cells = freshly mutated bytes)</small>
+            </span>
+          </div>
+          <div class="fuzzer-progress" aria-hidden="true">
+            <span data-fuzzer-progress></span>
+          </div>
+          <div class="byte-grid" data-byte-grid aria-label="Current payload byte heatmap"></div>
+          <pre class="hex-dump" data-hex-dump>0000  00</pre>
+        </div>
+
+        <div class="fuzzer-results">
+          <div class="fuzzer-side-stats" aria-label="Current fuzzer metrics">
+            <span>
+              <strong data-fuzzer-step>0</strong>
+              <small>Iteration</small>
+            </span>
+            <span>
+              <strong data-fuzzer-size>1 byte</strong>
+              <small>Payload</small>
+            </span>
+            <span>
+              <strong data-fuzzer-mutations>0</strong>
+              <small>Mutations</small>
+            </span>
+          </div>
+          <h3>Native Benchmark Crashes (Click to Select)</h3>
+          <div class="fuzzer-levels" data-fuzzer-levels></div>
+        </div>
+      </div>
+    </section>
+
+    <h2>How It Works</h2>
+    <p>
+      The original command-line Python fuzzer mutates inputs against compiled C binaries until a segmentation fault
+      occurs—seeding a deterministic PRNG, extending the buffer by 10 bytes every 500 iterations, mutating each byte
+      with a 13% probability, and saving both the crashing payload and the exact seed/iteration pair needed to replay
+      the fault.
+    </p>
+  </article>
+
+  <script>
+    import { initFuzzerWorkbench } from '../../scripts/demos/fuzzer-workbench';
+    initFuzzerWorkbench();
+    document.addEventListener('astro:page-load', initFuzzerWorkbench);
+  </script>
+</FpvShellLayout>
+
+<style>
+  .fuzz-bench {
+    margin: 24px 0 36px;
+  }
+
+  .fuzz-controls-bar {
+    display: grid;
+    grid-template-columns: minmax(150px, 1.1fr) minmax(90px, 0.65fr) minmax(110px, 0.75fr) auto;
+    gap: 14px;
+    align-items: end;
+    margin-bottom: 20px;
+  }
+
+  .fuzz-controls-bar label {
+    display: grid;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .fuzz-controls-bar select,
+  .fuzz-controls-bar input {
+    min-height: 42px;
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--void-deep);
+    color: var(--osd-white);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+  }
+
+  .fuzz-action-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sigsegv-card {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--crit);
+    background: rgba(38, 5, 12, 0.86);
+    box-shadow: 0 0 26px rgba(255, 42, 75, 0.25);
+  }
+
+  .sigsegv-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    color: var(--crit);
+  }
+
+  .sigsegv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    font-size: 0.76rem;
+  }
+
+  .sigsegv-grid > div {
+    padding: 8px 10px;
+    background: rgba(6, 4, 5, 0.75);
+    border: 1px solid rgba(255, 42, 75, 0.35);
+    display: grid;
+    gap: 3px;
+  }
+
+  .sigsegv-grid small {
+    font-size: 0.64rem;
+    color: #ffa3b1;
+  }
+
+  .sigsegv-grid strong,
+  .sigsegv-grid code {
+    color: var(--osd-white);
+    overflow-wrap: anywhere;
+  }
+
+  .sigsegv-cmd {
+    grid-column: 1 / -1;
+  }
+
+  [data-fuzzer-status][data-state='crash'] {
+    color: var(--crit);
+  }
+
+  @media (max-width: 920px) {
+    .fuzz-controls-bar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fuzz-action-btns {
+      grid-column: 1 / -1;
+    }
+
+    .sigsegv-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

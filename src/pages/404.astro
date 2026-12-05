@@ -1,0 +1,19 @@
+---
+import FpvShellLayout from '../layouts/FpvShellLayout.astro';
+---
+
+<FpvShellLayout title="No Signal · 404">
+  <section class="hw-panel" style="max-width: 680px; margin-top: 32px;">
+    <div class="hw-panel-header crit">
+      <span>ERR 404 // VTX NO CARRIER</span>
+      <span class="osd-badge crit">RSSI -110DBM</span>
+    </div>
+    <p class="osd-text osd-blink" style="color: var(--crit); margin-bottom: 12px;">** VIDEO LINK LOST **</p>
+    <h1>Page not found</h1>
+    <p class="lead">No telemetry locked on this frequency. Return to base station or open the R8 bench.</p>
+    <div class="actions">
+      <a class="button primary" href="/">Return to R1: Home ↗</a>
+      <a class="button" href="/playground/">Open R8: OSD Bench ↗</a>
+    </div>
+  </section>
+</FpvShellLayout>

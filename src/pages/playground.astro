@@ -1,0 +1,504 @@
+---
+import FpvShellLayout from '../layouts/FpvShellLayout.astro';
+---
+
+<FpvShellLayout
+  title="R8: OSD Bench Playground"
+  description="Interactive Analog / HDZero FPV shader, spring physics, View Transitions, Web Audio, and hardware UI test bench."
+>
+  <div class="pg-wrap" data-playground-bench>
+    <div class="page-heading" data-hud-reveal>
+      <p class="eyebrow">CH R8 · 5917 MHZ // HARDWARE, SHADER &amp; MOTION BENCH</p>
+      <h1>OSD, Shader &amp; Motion Playground</h1>
+      <p class="lead">
+        Phase 2 live laboratory: tune WebGL2 flight/signal uniforms, Hooke’s-law spring card physics, staggered HUD
+        entrances, <code>IntersectionObserver</code> canvas pausing, View-Transition shared-element morphs, and Web Audio
+        SFX.
+      </p>
+    </div>
+
+    <!-- Live Telemetry Strip -->
+    <section class="pg-telemetry-strip" aria-label="Live Telemetry Readout" data-hud-reveal>
+      <div class="pg-stat">
+        <span class="meta">ACTIVE VTX LINK</span>
+        <strong class="osd-text pg-big" data-pg-mode>HDZERO</strong>
+      </div>
+      <div class="pg-stat">
+        <span class="meta">4S LIPO VOLTAGE SAG</span>
+        <strong class="osd-mono" data-pg-volt>4.16V / CELL (16.6V)</strong>
+        <div class="pg-meter"><span data-pg-volt-bar style="width: 94%"></span></div>
+      </div>
+      <div class="pg-stat">
+        <span class="meta">ESC CURRENT DRAW</span>
+        <strong class="osd-mono" data-pg-amps>6.4 A</strong>
+        <div class="pg-meter warn"><span data-pg-amp-bar style="width: 8%"></span></div>
+      </div>
+      <div class="pg-stat">
+        <span class="meta">ATTITUDE &amp; RENDER</span>
+        <strong class="osd-mono" data-pg-attitude>R +0° · P +0° · 60FPS</strong>
+      </div>
+    </section>
+
+    <div class="pg-grid-2">
+      <!-- Module 01: Shader & Signal Uniform Sliders -->
+      <section class="hw-panel" data-hud-reveal>
+        <div class="hw-panel-header">
+          <span>01 // VTX &amp; FLIGHT UNIFORM TUNER</span>
+          <span class="osd-badge">WEBGL2 LIVE</span>
+        </div>
+
+        <div class="pg-presets">
+          <button type="button" class="hw-btn" data-pg-preset="clean-hdzero">Preset: Clean HDZ</button>
+          <button type="button" class="hw-btn primary" data-pg-preset="acro-race">Preset: Acro Race</button>
+          <button type="button" class="hw-btn warn" data-pg-preset="bando-analog">Preset: 5.8GHz Bando</button>
+        </div>
+
+        <div class="pg-sliders">
+          <label>
+            <span>Base Flight Speed <strong data-param-val="baseSpeed">6.50</strong></span>
+            <input type="range" min="0" max="22" step="0.25" value="6.5" data-param-key="baseSpeed" />
+          </label>
+          <label>
+            <span>Scroll Throttle Boost <strong data-param-val="scrollBoost">18.00</strong></span>
+            <input type="range" min="0" max="40" step="0.5" value="18" data-param-key="scrollBoost" />
+          </label>
+          <label>
+            <span>Pointer Roll / Pitch Authority <strong data-param-val="tiltAuthority">1.00</strong></span>
+            <input type="range" min="0" max="2.5" step="0.05" value="1.0" data-param-key="tiltAuthority" />
+          </label>
+          <label>
+            <span>Race Gate Phosphor Glow <strong data-param-val="gateGlow">1.00</strong></span>
+            <input type="range" min="0" max="2.5" step="0.05" value="1.0" data-param-key="gateGlow" />
+          </label>
+          <label>
+            <span>HDZero Hop Sparkle (Transient) <strong data-param-val="hdzeroSparkle">0.35</strong></span>
+            <input type="range" min="0" max="1.5" step="0.05" value="0.35" data-param-key="hdzeroSparkle" />
+          </label>
+          <label>
+            <span>Analog Lens Barrel Warp <strong data-param-val="analogBarrel">0.16</strong></span>
+            <input type="range" min="0" max="0.42" step="0.01" value="0.16" data-param-key="analogBarrel" />
+          </label>
+          <label>
+            <span>Analog Multipath Sync-Tear <strong data-param-val="analogMultipath">0.56</strong></span>
+            <input type="range" min="0" max="1.5" step="0.02" value="0.56" data-param-key="analogMultipath" />
+          </label>
+          <label>
+            <span>Analog Composite Chroma Bleed <strong data-param-val="analogChroma">0.58</strong></span>
+            <input type="range" min="0" max="1.5" step="0.02" value="0.58" data-param-key="analogChroma" />
+          </label>
+        </div>
+
+        <div class="pg-actions-row">
+          <button type="button" class="hw-btn primary" data-pg-copy>Copy Preset JSON</button>
+          <button type="button" class="hw-btn" data-pg-reset>Factory Reset</button>
+        </div>
+
+        <pre class="hex-dump pg-json" data-pg-json></pre>
+      </section>
+
+      <!-- Right Column: Spring Lab + Failsafe Stress + Web Audio -->
+      <div class="pg-stack">
+        <!-- Module 02: Motion Spring Physics & Choreography Tuner -->
+        <section class="hw-panel" data-hud-reveal>
+          <div class="hw-panel-header">
+            <span>02 // SPRING PHYSICS &amp; CHOREOGRAPHY LAB</span>
+            <span class="osd-badge" data-scramble-sample>MOTION ENGINE</span>
+          </div>
+          <p class="pg-desc">
+            Adjust the 2D Hooke’s-law spring solver driving the magnetic 3D monitor cards below, or replay the staggered
+            page entrance + MAX7456 character-ROM decode.
+          </p>
+
+          <div class="pg-presets">
+            <button type="button" class="hw-btn" data-spring-preset="default">Balanced (290/20)</button>
+            <button type="button" class="hw-btn warn" data-spring-preset="bouncy">Under-Damped Bounce</button>
+            <button type="button" class="hw-btn primary" data-spring-preset="locked">Race-Locked Snap</button>
+          </div>
+
+          <div class="pg-sliders" style="margin-bottom: 16px;">
+            <label>
+              <span>Spring Stiffness (k) <strong data-spring-val="stiffness">290</strong></span>
+              <input type="range" min="80" max="600" step="10" value="290" data-spring-key="stiffness" />
+            </label>
+            <label>
+              <span>Spring Damping (c) <strong data-spring-val="damping">20</strong></span>
+              <input type="range" min="6" max="46" step="1" value="20" data-spring-key="damping" />
+            </label>
+            <label>
+              <span>Max Bank Angle (°) <strong data-spring-val="maxTiltDeg">8.5</strong></span>
+              <input type="range" min="0" max="16" step="0.5" value="8.5" data-spring-key="maxTiltDeg" />
+            </label>
+            <label>
+              <span>Hover Z-Lift (px) <strong data-spring-val="liftPx">6</strong></span>
+              <input type="range" min="0" max="14" step="1" value="6" data-spring-key="liftPx" />
+            </label>
+          </div>
+
+          <button type="button" class="hw-btn primary" style="width: 100%;" data-replay-entrance>
+            Replay HUD Stagger &amp; OSD Glyph Decode ↻
+          </button>
+        </section>
+
+        <!-- Module 03: Telemetry & Failsafe Stress Rig -->
+        <section class="hw-panel" data-hud-reveal>
+          <div class="hw-panel-header warn">
+            <span>03 // TELEMETRY &amp; FAILSAFE STRESS RIG</span>
+            <span class="osd-badge warn">TRANSIENT FX</span>
+          </div>
+          <div class="pg-btn-grid pg-btn-2col">
+            <button type="button" class="hw-btn warn" data-stress-punchout>128A Punch-Out</button>
+            <button type="button" class="hw-btn crit" data-stress-segfault>SIGSEGV Crash</button>
+            <button type="button" class="hw-btn" data-stress-hop>Channel-Hop Shimmer</button>
+            <button type="button" class="hw-btn" data-stress-boot>Replay Boot Sync</button>
+          </div>
+        </section>
+
+        <!-- Module 04: Web Audio Soundboard -->
+        <section class="hw-panel" data-hud-reveal>
+          <div class="hw-panel-header">
+            <span>04 // PROCEDURAL WEB AUDIO SOUNDBOARD</span>
+            <span class="osd-badge">0 KB ASSETS</span>
+          </div>
+          <div class="pg-btn-grid pg-btn-2col">
+            <button type="button" class="hw-btn primary" data-sfx-pad="esc" style="grid-column: 1 / -1;">
+              ♪ BLHeli 5-Tone ESC Arming Chime
+            </button>
+            <button type="button" class="hw-btn" data-sfx-pad="click">Switch Detent</button>
+            <button type="button" class="hw-btn" data-sfx-pad="static">VTX Static Hop</button>
+            <button type="button" class="hw-btn warn" data-sfx-pad="surge">Quad Punch-Out</button>
+            <button type="button" class="hw-btn crit" data-sfx-pad="alarm">Failsafe Alarm</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Module 05: All 4 Live DVR Project Monitors (Spring Tilt + IO Auto-Pause + View-Transition Morph) -->
+    <section class="hw-panel pg-section-gap" data-hud-reveal>
+      <div class="hw-panel-header">
+        <span>05 // 4-CH DVR MONITOR MATRIX (SPRING TILT · IO AUTO-PAUSE · VIEW-TRANSITION MORPH)</span>
+        <span class="osd-badge">CLICK ANY FEED TO MORPH →</span>
+      </div>
+      <p class="pg-desc">
+        Each miniature canvas below is managed by <code>ManagedCanvasLoop</code> (automatically pausing its
+        <code>requestAnimationFrame</code> when scrolled offscreen or backgrounded), responds to your spring settings
+        above with specular glare &amp; target-lock reticles, and morphs directly into its project workbench via
+        <code>transition:name</code>.
+      </p>
+
+      <div class="pg-monitor-grid">
+        <a href="/projects/collision-lab/" class="pg-monitor-card" data-tilt-card>
+          <div class="pg-monitor-screen" transition:name="proj-frame-collision-lab">
+            <canvas width="200" height="90" data-mini-collision aria-hidden="true"></canvas>
+            <span class="osd-text pg-cam-tag">CAM 01 · COLLISION_SIM</span>
+            <span class="osd-mono pg-raf-pill" data-raf-badge="collision">RAF: INIT</span>
+          </div>
+          <div class="pg-monitor-body">
+            <p class="meta">PYTORCH · TYPESCRIPT · ROBOT SIMULATION</p>
+            <h3 transition:name="proj-title-collision-lab">Collision Lab</h3>
+            <p>Autonomous raycast arena simulation, episode collection, and neural steering.</p>
+          </div>
+        </a>
+
+        <a href="/projects/gan-mnist/" class="pg-monitor-card" data-tilt-card>
+          <div class="pg-monitor-screen" transition:name="proj-frame-gan-mnist">
+            <canvas width="28" height="28" data-mini-gan aria-hidden="true"></canvas>
+            <span class="osd-text pg-cam-tag">CAM 02 · GAN_SYNTH</span>
+            <span class="osd-mono pg-raf-pill" data-raf-badge="gan">RAF: INIT</span>
+          </div>
+          <div class="pg-monitor-body">
+            <p class="meta">PYTORCH · JAVASCRIPT · 2.45M PARAMS</p>
+            <h3 transition:name="proj-title-gan-mnist">GAN MNIST Generator</h3>
+            <p>128D latent vector generator reconstructed and inferred locally in the browser.</p>
+          </div>
+        </a>
+
+        <a href="/projects/binary-fuzzer/" class="pg-monitor-card" data-tilt-card>
+          <div class="pg-monitor-screen" transition:name="proj-frame-binary-fuzzer">
+            <canvas width="160" height="80" data-mini-fuzz aria-hidden="true"></canvas>
+            <span class="osd-text pg-cam-tag">CAM 03 · BIN_FUZZ</span>
+            <span class="osd-mono pg-raf-pill" data-raf-badge="fuzz">RAF: INIT</span>
+          </div>
+          <div class="pg-monitor-body">
+            <p class="meta">PYTHON · JAVASCRIPT · CRASH DISCOVERY</p>
+            <h3 transition:name="proj-title-binary-fuzzer">Mutation-Based Binary Fuzzer</h3>
+            <p>Deterministic XorShift32 payload mutations, byte heatmaps, and reproducible crashes.</p>
+          </div>
+        </a>
+
+        <a href="/projects/steganography/" class="pg-monitor-card" data-tilt-card>
+          <div class="pg-monitor-screen" transition:name="proj-frame-steganography">
+            <canvas width="180" height="84" data-mini-steg aria-hidden="true"></canvas>
+            <span class="osd-text pg-cam-tag">CAM 04 · LSB_XRAY</span>
+            <span class="osd-mono pg-raf-pill" data-raf-badge="steg">RAF: INIT</span>
+          </div>
+          <div class="pg-monitor-body">
+            <p class="meta">C# · JAVASCRIPT · BIT-PLANE CODEC</p>
+            <h3 transition:name="proj-title-steganography">Image Steganography</h3>
+            <p>CRC-32 framed UTF-8 payloads encoded inside the 2 least-significant RGB bits.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Module 06: Typography & OSD Glyph Legibility Matrix -->
+    <section class="hw-panel pg-section-gap" data-hud-reveal>
+      <div class="hw-panel-header">
+        <span>06 // TYPOGRAPHY &amp; MAX7456 OSD GLYPH SPECIMEN</span>
+        <span class="osd-badge">SELF-HOSTED WOFF2</span>
+      </div>
+      <div class="pg-type-grid">
+        <div>
+          <p class="eyebrow">DISPLAY // CHAKRA PETCH</p>
+          <h2>TIER-0 DEVSECOPS &amp; AUTONOMOUS SYSTEMS</h2>
+          <p>
+            <strong>Body // IBM Plex Sans:</strong> Engineered to stay effortlessly readable for long technical deep-dives
+            even when the outer HUD is cranked to full 5.8GHz Analog barrel distortion.
+          </p>
+        </div>
+        <div>
+          <p class="eyebrow">OSD ROM // SILKSCREEN + JETBRAINS MONO</p>
+          <p class="osd-text" style="font-size: 0.95rem; margin-bottom: 12px;" data-scramble-sample>
+            ** LOW VOLTAGE ** VTX R8 5917MHZ · LQ 9:100 · RSSI -48DBM
+          </p>
+          <pre class="hex-dump" style="min-height: 0;">0000  52 44 53 54 45 47 30 31  DE AD BE EF 00 04 1A 9F  RDSTEG01........
+0010  46 50 56 5F 4F 56 45 52  44 52 49 56 45 5F 4F 4B  FPV_OVERDRIVE_OK</pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import { initPlaygroundBench } from '../scripts/playground-bench';
+    initPlaygroundBench();
+    document.addEventListener('astro:page-load', () => {
+      initPlaygroundBench();
+    });
+  </script>
+</FpvShellLayout>
+
+<style>
+  .pg-telemetry-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .pg-stat {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    backdrop-filter: blur(var(--hud-blur));
+    clip-path: var(--chamfer-xs);
+    display: grid;
+    gap: 6px;
+  }
+
+  .pg-big {
+    font-size: 1.05rem;
+    color: var(--phosphor);
+  }
+
+  .pg-meter {
+    height: 6px;
+    background: rgba(166, 255, 77, 0.12);
+    overflow: hidden;
+  }
+
+  .pg-meter span {
+    display: block;
+    height: 100%;
+    background: var(--phosphor);
+    transition: width 90ms linear;
+  }
+
+  .pg-meter.warn span {
+    background: var(--warn);
+  }
+
+  .pg-grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .pg-stack {
+    display: grid;
+    gap: 20px;
+  }
+
+  .pg-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .pg-sliders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+  }
+
+  .pg-sliders label {
+    display: grid;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .pg-sliders label span {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pg-sliders label strong {
+    color: var(--phosphor);
+  }
+
+  .pg-sliders input[type='range'] {
+    width: 100%;
+    accent-color: var(--phosphor);
+    cursor: pointer;
+  }
+
+  .pg-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0 14px;
+  }
+
+  .pg-json {
+    min-height: 0;
+    max-height: 165px;
+    font-size: 0.72rem;
+  }
+
+  .pg-desc {
+    margin: 0 0 16px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .pg-btn-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .pg-btn-2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pg-section-gap {
+    margin-top: 22px;
+  }
+
+  .pg-monitor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .pg-monitor-card {
+    display: grid;
+    border: 1px solid var(--line-strong);
+    background: var(--void-deep);
+    clip-path: var(--chamfer-panel);
+    text-decoration: none;
+    color: var(--text);
+    overflow: hidden;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+    will-change: transform;
+  }
+
+  .pg-monitor-card:hover {
+    border-color: var(--phosphor);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(166, 255, 77, 0.2);
+    text-shadow: none;
+  }
+
+  .pg-monitor-screen {
+    position: relative;
+    height: 164px;
+    background: #020503;
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .pg-monitor-screen canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    image-rendering: pixelated;
+  }
+
+  .pg-cam-tag {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    color: var(--phosphor);
+  }
+
+  .pg-raf-pill {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    font-size: 0.64rem;
+    padding: 2px 6px;
+    background: rgba(3, 8, 5, 0.85);
+    border: 1px solid var(--line);
+    color: var(--phosphor);
+  }
+
+  .pg-raf-pill[data-paused='true'] {
+    color: var(--warn);
+    border-color: rgba(255, 176, 32, 0.45);
+  }
+
+  .pg-monitor-body {
+    padding: 18px 20px;
+  }
+
+  .pg-monitor-body h3 {
+    margin: 6px 0 8px;
+    color: var(--osd-white);
+  }
+
+  .pg-monitor-body p:last-child {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .pg-type-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .pg-telemetry-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pg-grid-2,
+    .pg-monitor-grid,
+    .pg-type-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .pg-telemetry-strip,
+    .pg-sliders,
+    .pg-btn-2col {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

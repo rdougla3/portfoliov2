@@ -1,0 +1,324 @@
+---
+import ProjectMonitorMatrix from '../components/projects/ProjectMonitorMatrix.astro';
+import FpvShellLayout from '../layouts/FpvShellLayout.astro';
+---
+
+<FpvShellLayout title="Portfolio">
+  <section class="hero-cockpit" data-home-hero>
+    <div class="hero-copy" data-hud-reveal>
+      <p class="eyebrow">CH R1 · 5658 MHZ // SOFTWARE ENGINEER · DALLAS, TEXAS</p>
+      <h1>
+        Ross Douglas
+        <span>Software, systems<br /> &amp; live experiments.</span>
+      </h1>
+      <p class="lead">
+        Full-stack software engineer building enterprise DevSecOps platform tools for Systemically Important Financial
+        Market Utilities—and interactive neural, binary, and physics experiments in the browser.
+      </p>
+
+      <div class="hero-tags" aria-label="Core domains">
+        <span class="osd-badge">TIER-0 DEVSECOPS</span>
+        <span class="osd-badge">CLIENT-SIDE ML</span>
+        <span class="osd-badge">SYSTEMS &amp; SECURITY</span>
+        <span class="osd-badge warn">FPV &amp; HARDWARE LAB</span>
+      </div>
+
+      <div class="actions">
+        <a class="button primary" href="/projects/">Explore Workbenches ↗</a>
+        <a class="button" href="/experience/">View Experience</a>
+        <a class="button" href="/about/">Makerspace Bench</a>
+      </div>
+    </div>
+
+    <!-- Interactive Ground-Station Attitude & VTX Quick-Deck -->
+    <aside class="hw-panel hero-telemetry-deck" data-hud-reveal aria-label="Live Flight Attitude and Signal Deck">
+      <div class="hw-panel-header">
+        <span>VTX GROUND STATION // LIVE LINK</span>
+        <span class="osd-badge" data-hero-fps>60 FPS</span>
+      </div>
+
+      <div class="attitude-scope" aria-hidden="true">
+        <div class="scope-ring">
+          <div class="scope-horizon" data-hero-horizon>
+            <span class="horizon-bar"></span>
+          </div>
+          <span class="scope-reticle">┼</span>
+        </div>
+        <div class="scope-stats osd-mono">
+          <div><small>MODE</small><strong data-hero-mode>HDZERO</strong></div>
+          <div><small>PACK</small><strong data-hero-pack>16.6V</strong></div>
+          <div><small>BANK</small><strong data-hero-bank>R+0° P+0°</strong></div>
+        </div>
+      </div>
+
+      <div class="hero-vtx-picker">
+        <span class="meta">SIGNAL FEED INTENSITY:</span>
+        <div class="hero-vtx-btns">
+          <button type="button" class="hw-btn" data-hero-vtx="bench">Bench (Clean)</button>
+          <button type="button" class="hw-btn primary" data-hero-vtx="hdzero">HDZero</button>
+          <button type="button" class="hw-btn warn" data-hero-vtx="analog">5.8GHz Analog</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="home-projects-sec">
+    <div class="section-heading" data-hud-reveal>
+      <h2>Interactive Workbenches</h2>
+      <span class="meta">CH 01 — 05 // LIVE EDGE AI, PYTORCH &amp; BROWSER EXPERIMENTS</span>
+    </div>
+    <ProjectMonitorMatrix />
+  </section>
+
+  <section class="hw-panel about-showcase" data-hud-reveal>
+    <div class="hw-panel-header">
+      <span>CH R4 // BEYOND THE CODE · MAKERSPACE &amp; HARDWARE</span>
+      <span class="osd-badge">32 CURATED PRINTS</span>
+    </div>
+    <div class="about-showcase-grid">
+      <div class="about-showcase-copy">
+        <h2>Building things. Solving problems.</h2>
+        <p>
+          FPV drone racing, 3D Fabrication Vice Chair &amp; Drone/RC SIG Lead at the Dallas Makerspace, hand-soldered
+          split keyboards, resin miniature painting, and multi-pitch climbing.
+        </p>
+        <div class="actions" style="margin-bottom: 0;">
+          <a class="button primary" href="/about/">Open Cutting-Mat Workbench ↗</a>
+          <a class="button" href="/playground/">Tune Shaders (R8) ↗</a>
+        </div>
+      </div>
+
+      <a href="/about/" class="about-thumb-trio" aria-label="Preview photos on the About cutting-mat">
+        <img src="/assets/images/album/fpv-gold-quad.webp" alt="5-inch FPV race quad" loading="lazy" />
+        <img src="/assets/images/album/kb-04-desk.webp" alt="Custom BK Dilemma split keyboard" loading="lazy" />
+        <img src="/assets/images/album/mini-winged-dragon.webp" alt="Fellbeast miniature" loading="lazy" />
+      </a>
+    </div>
+  </section>
+
+  <script>
+    import { fpvSynth } from '../scripts/audio/fpv-synth';
+    import { getFpvStore, type VtxMode } from '../scripts/state/vtx-store';
+
+    function initHomeDeck() {
+      const deck = document.querySelector<HTMLElement>('[data-home-hero]');
+      if (!deck || deck.dataset.bound === 'true') return;
+      deck.dataset.bound = 'true';
+
+      const store = getFpvStore();
+      const horizon = deck.querySelector<HTMLElement>('[data-hero-horizon]');
+      const fpsEl = deck.querySelector<HTMLElement>('[data-hero-fps]');
+      const modeEl = deck.querySelector<HTMLElement>('[data-hero-mode]');
+      const packEl = deck.querySelector<HTMLElement>('[data-hero-pack]');
+      const bankEl = deck.querySelector<HTMLElement>('[data-hero-bank]');
+      const btns = Array.from(deck.querySelectorAll<HTMLButtonElement>('[data-hero-vtx]'));
+
+      for (const b of btns) {
+        b.addEventListener('click', () => {
+          const m = b.dataset.heroVtx as VtxMode;
+          store.setVtxMode(m);
+          if (store.state.audioArmed && m !== 'bench') fpvSynth.playChannelHopStatic();
+        });
+      }
+
+      const unsub = store.subscribe((s) => {
+        if (fpsEl) fpsEl.textContent = `${s.fps} FPS`;
+        if (modeEl) modeEl.textContent = s.vtxMode.toUpperCase();
+        if (packEl) packEl.textContent = `${s.packVoltage.toFixed(1)}V`;
+        if (bankEl) bankEl.textContent = `R${s.rollDeg >= 0 ? '+' : ''}${s.rollDeg}° P${s.pitchDeg >= 0 ? '+' : ''}${s.pitchDeg}°`;
+        if (horizon) {
+          horizon.style.transform = `translateY(${(s.pitchDeg * 1.9).toFixed(1)}px) rotate(${(-s.rollDeg * 1.4).toFixed(1)}deg)`;
+        }
+        for (const b of btns) {
+          const active = b.dataset.heroVtx === s.vtxMode;
+          b.classList.toggle('primary', active && s.vtxMode !== 'analog');
+          if (s.vtxMode === 'analog' && b.dataset.heroVtx === 'analog') {
+            b.style.background = 'var(--warn)';
+            b.style.color = '#160b00';
+          } else if (b.dataset.heroVtx === 'analog') {
+            b.style.background = '';
+            b.style.color = '';
+          }
+        }
+      });
+
+      document.addEventListener('astro:before-swap', () => unsub(), { once: true });
+    }
+
+    initHomeDeck();
+    document.addEventListener('astro:page-load', initHomeDeck);
+  </script>
+</FpvShellLayout>
+
+<style>
+  .hero-cockpit {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.82fr);
+    gap: 28px;
+    align-items: center;
+    padding: 28px 0 48px;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(2.5rem, 5.4vw, 4.45rem);
+    line-height: 1.03;
+    margin: 10px 0 18px;
+  }
+
+  .hero-copy h1 span {
+    display: block;
+    color: var(--phosphor);
+    font-weight: 500;
+    margin-top: 8px;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 6px;
+  }
+
+  .attitude-scope {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .scope-ring {
+    position: relative;
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: radial-gradient(circle at 50% 50%, #091810 0%, #030705 80%);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.85);
+  }
+
+  .scope-horizon {
+    position: absolute;
+    inset: -24px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(to bottom, rgba(0, 255, 136, 0.06) 50%, rgba(166, 255, 77, 0.16) 50%);
+    transition: transform 70ms linear;
+  }
+
+  .horizon-bar {
+    width: 82px;
+    height: 2px;
+    background: var(--phosphor);
+    box-shadow: 0 0 8px var(--phosphor);
+  }
+
+  .scope-reticle {
+    position: relative;
+    z-index: 2;
+    font-family: var(--font-mono);
+    color: var(--warn);
+    font-size: 1rem;
+    text-shadow: 0 0 6px #000;
+  }
+
+  .scope-stats {
+    display: grid;
+    gap: 8px;
+  }
+
+  .scope-stats > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    background: var(--void-deep);
+    font-size: 0.75rem;
+  }
+
+  .scope-stats small {
+    color: var(--muted);
+    font-size: 0.65rem;
+  }
+
+  .scope-stats strong {
+    color: var(--phosphor);
+  }
+
+  .hero-vtx-picker .meta {
+    display: block;
+    font-size: 0.68rem;
+    margin-bottom: 8px;
+  }
+
+  .hero-vtx-btns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .hero-vtx-btns .hw-btn {
+    min-height: 34px;
+    padding: 5px 6px;
+    font-size: 0.7rem;
+  }
+
+  .home-projects-sec {
+    margin-top: 8px;
+  }
+
+  .about-showcase {
+    margin-top: 44px;
+  }
+
+  .about-showcase-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 24px;
+    align-items: center;
+  }
+
+  .about-showcase-copy h2 {
+    margin-bottom: 10px;
+  }
+
+  .about-showcase-copy p {
+    margin: 0 0 20px;
+    color: var(--muted);
+  }
+
+  .about-thumb-trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .about-thumb-trio img {
+    width: 100%;
+    height: 136px;
+    object-fit: cover;
+    display: block;
+    border: 1px solid var(--line-strong);
+    clip-path: var(--chamfer-xs);
+    transition: transform 180ms ease, border-color 180ms ease;
+  }
+
+  .about-thumb-trio:hover img {
+    border-color: var(--phosphor);
+  }
+
+  .about-thumb-trio img:nth-child(2) {
+    transform: translateY(-6px);
+  }
+
+  @media (max-width: 940px) {
+    .hero-cockpit,
+    .about-showcase-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

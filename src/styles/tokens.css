@@ -1,0 +1,115 @@
+@import '@fontsource/chakra-petch/500.css';
+@import '@fontsource/chakra-petch/600.css';
+@import '@fontsource/chakra-petch/700.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/silkscreen/400.css';
+@import '@fontsource/silkscreen/700.css';
+
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+  --font-display: 'Chakra Petch', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-osd: 'Silkscreen', 'JetBrains Mono', monospace;
+
+  /* Night-Cam Phosphor Palette */
+  --void: #050907;
+  --void-deep: #030604;
+  --panel: rgba(9, 17, 13, 0.82);
+  --panel-solid: #0a130e;
+  --panel-elevated: rgba(14, 26, 19, 0.9);
+  --panel-hover: rgba(21, 39, 28, 0.92);
+
+  --phosphor: #a6ff4d;
+  --phosphor-bright: #c8ff8a;
+  --phosphor-cyan: #00ff88;
+  --phosphor-dim: rgba(166, 255, 77, 0.16);
+  --phosphor-glow: rgba(166, 255, 77, 0.38);
+
+  --osd-white: #f2f7f4;
+  --text: #e4eee8;
+  --muted: #8ea696;
+  --muted-dim: #5e7466;
+
+  --line: rgba(166, 255, 77, 0.22);
+  --line-muted: rgba(142, 166, 150, 0.2);
+  --line-strong: rgba(166, 255, 77, 0.58);
+
+  --warn: #ffb020;
+  --warn-dim: rgba(255, 176, 32, 0.16);
+  --crit: #ff2a4b;
+  --crit-dim: rgba(255, 42, 75, 0.18);
+
+  /* Authentic MAX7456 OSD Black-Outline Stroke */
+  --osd-outline:
+    -1px -1px 0 #000,
+     1px -1px 0 #000,
+    -1px  1px 0 #000,
+     1px  1px 0 #000,
+     0   -1.5px 0 #000,
+     0    1.5px 0 #000,
+    -1.5px 0   0 #000,
+     1.5px 0   0 #000,
+     0    2px  8px rgba(0, 0, 0, 0.9);
+
+  /* CNC 45-Degree Chamfer Clip Paths */
+  --chamfer-xs: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  --chamfer-sm: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  --chamfer-panel: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+
+  /* Industrial Hazard Stripes */
+  --hazard-Phosphor: repeating-linear-gradient(
+    -45deg,
+    rgba(166, 255, 77, 0.16) 0px,
+    rgba(166, 255, 77, 0.16) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  --hazard-warn: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 176, 32, 0.22) 0px,
+    rgba(255, 176, 32, 0.22) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  --hazard-crit: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 42, 75, 0.26) 0px,
+    rgba(255, 42, 75, 0.26) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+
+  /* Mode-dependent surface tuning (defaults = HDZERO) */
+  --hud-blur: 6px;
+  --scanline-opacity: 0.14;
+  --vignette-opacity: 0.48;
+  --heading-chroma: 0 0 18px rgba(166, 255, 77, 0.18);
+}
+
+html[data-vtx='bench'] {
+  --panel: rgba(11, 19, 15, 0.96);
+  --panel-elevated: rgba(16, 27, 21, 0.98);
+  --hud-blur: 0px;
+  --scanline-opacity: 0;
+  --vignette-opacity: 0.15;
+  --heading-chroma: none;
+}
+
+html[data-vtx='analog'] {
+  --panel: rgba(8, 15, 11, 0.72);
+  --hud-blur: 3px;
+  --scanline-opacity: 0.34;
+  --vignette-opacity: 0.76;
+  --heading-chroma:
+    -1.5px 0 rgba(255, 42, 75, 0.62),
+     1.5px 0 rgba(0, 255, 136, 0.62),
+     0 0 22px rgba(166, 255, 77, 0.35);
+}

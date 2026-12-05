@@ -4,10 +4,19 @@
   Cache-Control: no-cache
   X-Hosting-Source: cloudflare-worker-assets
 
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/css/site-*.css
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/images/*
+  Cache-Control: public, max-age=86400
+
+/assets/video/*
   Cache-Control: public, max-age=86400
 
 /photos/*

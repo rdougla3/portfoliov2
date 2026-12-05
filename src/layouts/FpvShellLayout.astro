@@ -1,0 +1,79 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import OsdOverlay from '../components/hud/OsdOverlay.astro';
+import OsdTopBar from '../components/hud/OsdTopBar.astro';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/demos.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  extraHead?: 'resume' | 'none';
+}
+
+const {
+  title,
+  description = 'Ross Douglas — software engineering, DevSecOps, and interactive technical projects.',
+  extraHead = 'none',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-vtx="hdzero">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} · Ross Douglas</title>
+    <ClientRouter />
+    {extraHead === 'resume' && <link rel="stylesheet" href="/assets/css/resume.css" />}
+    <script is:inline>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var urlMode = (params.get('vtx') || params.get('mode') || '').toLowerCase();
+          var saved = localStorage.getItem('ross_fpv_vtx_mode');
+          var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var valid = function (m) { return m === 'bench' || m === 'hdzero' || m === 'analog'; };
+          var mode = valid(urlMode) ? urlMode : valid(saved) ? saved : reduced ? 'bench' : 'hdzero';
+          document.documentElement.dataset.vtx = mode;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <!-- Persistent WebGL Flight Grid + CRT/Goggle Layers -->
+    <div class="fpv-canvas-wrap" transition:persist="fpv-canvas" aria-hidden="true">
+      <canvas id="fpv-flight-canvas"></canvas>
+    </div>
+    <div class="fpv-crt-overlay" transition:persist="fpv-crt" aria-hidden="true"></div>
+    <div class="hdzero-burst-layer" transition:persist="fpv-burst" aria-hidden="true"></div>
+
+    <!-- Persistent OSD Chrome -->
+    <OsdTopBar />
+    <OsdOverlay />
+
+    <!-- Route Content -->
+    <main id="content" class="fpv-viewport" transition:name="fpv-stage">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <span class="footer-callsign">ROSS DOUGLAS · DALLAS, TX // FPV × DEVSECOPS LAB</span>
+      <a href="/playground/">R8: OSD Bench ↗</a>
+      <a href="mailto:rossdouglas829@gmail.com">Get in touch ↗</a>
+      <a href="https://github.com/rdougla3">GitHub ↗</a>
+    </footer>
+
+    <script>
+      import { initFpvShell } from '../scripts/shell-init';
+      initFpvShell();
+      document.addEventListener('astro:page-load', () => {
+        initFpvShell();
+      });
+    </script>
+  </body>
+</html>

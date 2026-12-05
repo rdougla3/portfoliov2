@@ -1,0 +1,592 @@
+---
+import { RESEARCH_REPLAYS } from '../../data/research-replays';
+import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
+---
+
+<FpvShellLayout
+  title="SME Research Verifier Agent"
+  description="Multi-round web research, evidence-gap synthesis, APA7 report generation, and claim-level citation verification running on Cloudflare Workers and Vertex AI."
+>
+  <a class="back" href="/projects/">← All projects</a>
+  <div class="page-heading" data-hud-reveal>
+    <p class="eyebrow">CH 01 // VERTEX AI · TAVILY · CYCLIC STATE GRAPH · CLOUDFLARE WORKERS</p>
+    <h1 transition:name="proj-title-research-agent">SME Research Verifier Agent</h1>
+    <p class="lead">
+      A self-correcting subject-matter research state machine ported to Cloudflare Workers: plans multi-query searches,
+      loops until evidence gaps close, writes APA7-cited answers, and runs a deterministic + LLM claim auditor that
+      rejects unsupported or miscited drafts.
+    </p>
+  </div>
+
+  <article class="project-content">
+    <section class="hw-panel ra-bench" data-research-workbench transition:name="proj-frame-research-agent">
+      <!-- Top Access-Pass & Quota Header -->
+      <div class="hw-panel-header">
+        <span>UPLINK TELEMETRY // VERTEX AI (GEMINI 2.5 PRO/FLASH) + TAVILY + QUOTAGUARD DO</span>
+        <div class="ra-auth-right">
+          <span class="osd-badge warn" data-ra-auth-badge>CHECKING UPLINK…</span>
+          <button type="button" class="ra-pass-btn" data-ra-toggle-pass>Access Pass 🔑</button>
+          <button type="button" class="ra-pass-btn crit" data-ra-clear-pass hidden>Clear</button>
+        </div>
+      </div>
+
+      <p class="ra-auth-sub" data-ra-auth-note>Verifying session uplink…</p>
+
+      <!-- Expandable Manual Pass Drawer -->
+      <div class="ra-pass-drawer" data-ra-pass-drawer hidden>
+        <input
+          type="password"
+          data-ra-pass-input
+          placeholder="Paste signed ?pass=… token or full shareable recruiter URL"
+          autocomplete="off"
+        />
+        <button type="button" class="hw-btn primary" data-ra-save-pass>Unlock Live Uplink</button>
+      </div>
+
+      <!-- Live Custom Research Input (Unlocked when ?pass= is valid!) -->
+      <div class="ra-live-bar">
+        <input
+          type="text"
+          data-ra-query
+          maxlength="500"
+          disabled
+          placeholder="Live custom queries require an access pass (?pass=…) — select a demo trace below!"
+        />
+        <button type="button" class="hw-btn primary" data-ra-run-live disabled>Launch Live Agent ▶</button>
+      </div>
+
+      <!-- Free Flight-Recorder Replay Presets ($0.00 cost for public visitors) -->
+      <div class="ra-replay-strip">
+        <span class="meta">FLIGHT-RECORDER REPLAYS ($0):</span>
+        <div class="ra-replay-btns">
+          {RESEARCH_REPLAYS.map((sc, i) => (
+            <button type="button" class:list={['hw-btn', { primary: i === 0 }]} data-ra-replay={sc.id}>
+              <span class="replay-pill osd-mono">{sc.badge}</span>
+              <span>{sc.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Live SVG Cyclic State-Machine Diagram -->
+      <div class="ra-graph-box">
+        <div class="ra-graph-topbar osd-mono">
+          <span data-ra-gate-status>READY // STATE MACHINE</span>
+          <span data-ra-metrics>LLM: 0 · TAVILY: 0 · SOURCES: 0</span>
+        </div>
+
+        <svg class="ra-graph-svg" viewBox="0 0 860 156" aria-label="Research Agent State Graph">
+          <defs>
+            <marker id="arrow-phos" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#a6ff4d" />
+            </marker>
+            <marker id="arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffb020" />
+            </marker>
+          </defs>
+
+          <!-- Forward Edges -->
+          <line x1="62" y1="68" x2="108" y2="68" stroke="rgba(166,255,77,0.5)" stroke-width="1.8" marker-end="url(#arrow-phos)" />
+          <line x1="242" y1="68" x2="300" y2="68" stroke="rgba(166,255,77,0.5)" stroke-width="1.8" marker-end="url(#arrow-phos)" />
+          <line x1="434" y1="68" x2="492" y2="68" stroke="rgba(166,255,77,0.5)" stroke-width="1.8" marker-end="url(#arrow-phos)" />
+          <line x1="626" y1="68" x2="684" y2="68" stroke="rgba(166,255,77,0.5)" stroke-width="1.8" marker-end="url(#arrow-phos)" />
+          <line x1="814" y1="68" x2="848" y2="68" stroke="rgba(166,255,77,0.5)" stroke-width="1.8" marker-end="url(#arrow-phos)" />
+
+          <!-- Conditional Loopback Arc 1: SYNTHESIS -> evidence_gate -> SEARCH -->
+          <path
+            class="graph-loop"
+            data-gloop="evidence"
+            d="M 367 94 C 367 140, 175 140, 175 96"
+            fill="none"
+            stroke="rgba(255,176,32,0.38)"
+            stroke-width="1.8"
+            stroke-dasharray="5 4"
+            marker-end="url(#arrow-warn)"
+          />
+          <text x="271" y="146" text-anchor="middle" class="loop-label">evidence_gate: gaps_remain (≤2×)</text>
+
+          <!-- Conditional Loopback Arc 2: VALIDATION -> validation_gate -> REPORT -->
+          <path
+            class="graph-loop"
+            data-gloop="validation"
+            d="M 749 94 C 749 140, 559 140, 559 96"
+            fill="none"
+            stroke="rgba(255,176,32,0.38)"
+            stroke-width="1.8"
+            stroke-dasharray="5 4"
+            marker-end="url(#arrow-warn)"
+          />
+          <text x="654" y="146" text-anchor="middle" class="loop-label">validation_gate: revision_needed (≤2×)</text>
+
+          <!-- START / END Terminals -->
+          <text x="14" y="72" class="term-label">START</text>
+          <text x="822" y="54" class="term-label">END</text>
+
+          <!-- Node 01: SEARCH -->
+          <g class="gnode" data-gnode="search" transform="translate(112, 42)">
+            <rect width="130" height="52" rx="2" />
+            <text x="65" y="22" text-anchor="middle" class="gnode-code">01 // SEARCH</text>
+            <text x="65" y="39" text-anchor="middle" class="gnode-sub">Tavily + HTMLRewriter</text>
+          </g>
+
+          <!-- Node 02: SYNTHESIS -->
+          <g class="gnode" data-gnode="synthesis" transform="translate(304, 42)">
+            <rect width="130" height="52" rx="2" />
+            <text x="65" y="22" text-anchor="middle" class="gnode-code">02 // SYNTHESIS</text>
+            <text x="65" y="39" text-anchor="middle" class="gnode-sub">Excerpts &amp; Gap Check</text>
+          </g>
+
+          <!-- Node 03: REPORT -->
+          <g class="gnode" data-gnode="report" transform="translate(496, 42)">
+            <rect width="130" height="52" rx="2" />
+            <text x="65" y="22" text-anchor="middle" class="gnode-code">03 // REPORT</text>
+            <text x="65" y="39" text-anchor="middle" class="gnode-sub">Gemini Pro · APA7</text>
+          </g>
+
+          <!-- Node 04: VALIDATION -->
+          <g class="gnode" data-gnode="validation" transform="translate(686, 42)">
+            <rect width="128" height="52" rx="2" />
+            <text x="64" y="22" text-anchor="middle" class="gnode-code">04 // VALIDATE</text>
+            <text x="64" y="39" text-anchor="middle" class="gnode-sub">Claim &amp; Cite Audit</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Main Split Output: Final Report + Telemetry Inspector -->
+      <div class="ra-output-grid">
+        <div class="ra-report-pane">
+          <div class="ra-pane-head">
+            <span class="osd-mono">VERIFIED RESEARCH REPORT</span>
+            <span class="osd-badge" data-ra-outcome>READY</span>
+          </div>
+          <div class="ra-report-markdown" data-ra-report></div>
+          <div class="ra-refs-wrap">
+            <h3 class="osd-mono">APA7 References</h3>
+            <ol class="ra-cite-list" data-ra-citations></ol>
+          </div>
+        </div>
+
+        <div class="ra-inspector-pane">
+          <div class="vtx-switch ra-tabs" role="tablist" aria-label="Agent telemetry inspector">
+            <button type="button" class="vtx-opt is-active" data-ra-tab="log">FLIGHT LOG</button>
+            <button type="button" class="vtx-opt" data-ra-tab="claims">CLAIM AUDIT</button>
+            <button type="button" class="vtx-opt" data-ra-tab="sources">SOURCES</button>
+          </div>
+
+          <div class="ra-tab-body" data-ra-pane="log"></div>
+          <div class="ra-tab-body" data-ra-pane="claims" hidden></div>
+          <div class="ra-tab-body" data-ra-pane="sources" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <h2>Architecture &amp; Spend Guardrails</h2>
+    <p>
+      Originally prototyped in Python with LangGraph and Pydantic, this web deployment runs <strong>100% natively on
+      Cloudflare Workers</strong>: streaming SSE state transitions, extracting article bodies in C++ via
+      <code>HTMLRewriter</code>, and enforcing three-tier spend protection (edge PoP rate limiting, HMAC-SHA256 signed
+      recruiter passes with 30-day TTLs, and a strongly-consistent SQLite Durable Object tracking both per-pass quotas
+      and a global monthly circuit breaker).
+    </p>
+  </article>
+
+  <script>
+    import { initResearchWorkbench } from '../../scripts/demos/research-workbench';
+    initResearchWorkbench();
+    document.addEventListener('astro:page-load', initResearchWorkbench);
+  </script>
+</FpvShellLayout>
+
+<style>
+  .ra-bench {
+    margin: 24px 0 36px;
+  }
+
+  .ra-auth-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ra-pass-btn {
+    min-height: 26px;
+    padding: 3px 9px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    box-shadow: none;
+  }
+
+  .ra-auth-sub {
+    margin: -8px 0 14px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .ra-pass-drawer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 12px;
+    border: 1px dashed var(--warn);
+    background: rgba(255, 176, 32, 0.06);
+  }
+
+  .ra-live-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .ra-pass-drawer input,
+  .ra-live-bar input {
+    min-height: 44px;
+    padding: 8px 14px;
+    background: var(--void-deep);
+    border: 1px solid var(--line-strong);
+    color: var(--osd-white);
+    font-family: var(--font-body);
+    font-size: 0.94rem;
+  }
+
+  .ra-live-bar input:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .ra-replay-strip {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .ra-replay-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ra-replay-btns .hw-btn {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 0.74rem;
+    text-transform: none;
+  }
+
+  .replay-pill {
+    font-size: 0.62rem;
+    padding: 1px 5px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid currentColor;
+  }
+
+  /* SVG Graph Box */
+  .ra-graph-box {
+    border: 1px solid var(--line-strong);
+    background: #030805;
+    padding: 10px 14px 6px;
+    margin-bottom: 20px;
+  }
+
+  .ra-graph-topbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.7rem;
+    color: var(--phosphor);
+    margin-bottom: 4px;
+  }
+
+  .ra-graph-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .gnode rect {
+    fill: #08130d;
+    stroke: rgba(166, 255, 77, 0.38);
+    stroke-width: 1.4;
+    transition: fill 180ms ease, stroke 180ms ease;
+  }
+
+  .gnode.was-visited rect {
+    stroke: rgba(166, 255, 77, 0.72);
+  }
+
+  .gnode.is-active rect {
+    fill: rgba(166, 255, 77, 0.22);
+    stroke: #a6ff4d;
+    stroke-width: 2.2;
+    filter: drop-shadow(0 0 8px rgba(166, 255, 77, 0.45));
+  }
+
+  .gnode-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    fill: #f2f7f4;
+  }
+
+  .gnode-sub {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    fill: #8ea696;
+  }
+
+  .term-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    fill: #a6ff4d;
+  }
+
+  .loop-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    fill: #ffb020;
+  }
+
+  .graph-loop.is-pulsing {
+    stroke: #ffb020;
+    stroke-width: 2.4;
+    filter: drop-shadow(0 0 6px rgba(255, 176, 32, 0.6));
+  }
+
+  /* Output Split Grid */
+  .ra-output-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.9fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .ra-report-pane,
+  .ra-inspector-pane {
+    border: 1px solid var(--line);
+    background: var(--void-deep);
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .ra-pane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.74rem;
+    color: var(--phosphor);
+  }
+
+  [data-ra-outcome][data-outcome='disputed'] {
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+
+  [data-ra-outcome][data-outcome='abstained'] {
+    border-color: var(--crit);
+    color: var(--crit);
+  }
+
+  .ra-report-markdown {
+    font-size: 0.96rem;
+    line-height: 1.68;
+    color: var(--text);
+  }
+
+  .ra-report-markdown :global(p) {
+    margin: 0 0 14px;
+  }
+
+  .ra-report-markdown :global(ul) {
+    margin: 0 0 14px;
+    padding-left: 20px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .ra-report-markdown :global(.cite-pill) {
+    display: inline-block;
+    padding: 0 4px;
+    margin: 0 1px;
+    font-size: 0.74rem;
+    color: var(--phosphor);
+    background: rgba(166, 255, 77, 0.1);
+    border: 1px solid rgba(166, 255, 77, 0.3);
+    text-decoration: none;
+  }
+
+  .ra-refs-wrap {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .ra-refs-wrap h3 {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+
+  .ra-cite-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .ra-cite-list :global(.cite-num) {
+    color: var(--phosphor);
+    margin-right: 6px;
+  }
+
+  .ra-tabs {
+    width: 100%;
+    margin-bottom: 12px;
+  }
+
+  .ra-tabs .vtx-opt {
+    flex: 1;
+  }
+
+  .ra-tab-body {
+    max-height: 460px;
+    overflow-y: auto;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+
+  :global(.ra-log-row) {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 8px;
+    border-left: 2px solid var(--line-strong);
+    background: rgba(8, 16, 11, 0.75);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: #c7d6cc;
+  }
+
+  :global(.ra-log-row.tone-warn) {
+    border-left-color: var(--warn);
+    color: #ffe0a3;
+  }
+
+  :global(.ra-log-row.tone-crit) {
+    border-left-color: var(--crit);
+    color: #ffb8c3;
+  }
+
+  :global(.ra-log-tag) {
+    font-size: 0.66rem;
+    color: var(--phosphor);
+  }
+
+  :global(.ra-claim-card),
+  :global(.ra-src-card) {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    background: rgba(8, 16, 11, 0.75);
+    font-size: 0.8rem;
+  }
+
+  :global(.ra-claim-card.is-flagged) {
+    border-color: var(--crit);
+    background: rgba(38, 6, 13, 0.55);
+  }
+
+  :global(.ra-claim-head),
+  :global(.ra-src-top) {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.66rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  :global(.claim-pill) {
+    padding: 1px 6px;
+    background: rgba(166, 255, 77, 0.16);
+    color: var(--phosphor);
+    border: 1px solid var(--line-strong);
+  }
+
+  :global(.claim-pill.insufficient),
+  :global(.claim-pill.contradicted) {
+    background: rgba(255, 42, 75, 0.2);
+    color: var(--crit);
+    border-color: var(--crit);
+  }
+
+  :global(.ra-claim-text) {
+    margin: 0 0 6px;
+    color: var(--osd-white);
+  }
+
+  :global(.ra-excerpt) {
+    margin: 6px 0 0;
+    padding-left: 8px;
+    border-left: 2px solid var(--muted-dim);
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  :global(.ra-fix) {
+    margin: 6px 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--warn);
+  }
+
+  :global(.ra-feedback-banner) {
+    padding: 10px 12px;
+    border: 1px solid var(--crit);
+    background: rgba(42, 6, 13, 0.7);
+    font-size: 0.78rem;
+    color: #ffc2cb;
+  }
+
+  :global(.ra-feedback-banner p) {
+    margin: 4px 0 0;
+  }
+
+  :global(.ra-src-title) {
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--osd-white);
+  }
+
+  :global(.ra-src-sum) {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+
+  :global(.ra-placeholder),
+  :global(.ra-empty) {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 920px) {
+    .ra-output-grid,
+    .ra-live-bar,
+    .ra-pass-drawer {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

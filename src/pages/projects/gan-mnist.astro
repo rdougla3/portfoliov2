@@ -1,0 +1,312 @@
+---
+import ganModel from '../../../gan-model.json';
+import { GAN_WEIGHTS_URL } from '../../data/projects';
+import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
+---
+
+<FpvShellLayout title="GAN MNIST Generator">
+  <a class="back" href="/projects/">← All projects</a>
+  <div class="page-heading" data-hud-reveal>
+    <p class="eyebrow">CH 02 // PYTORCH · FLOAT32 IN-BROWSER INFERENCE · 2,449,680 PARAMS</p>
+    <h1 transition:name="proj-title-gan-mnist">GAN MNIST Latent Synthesizer</h1>
+    <p class="lead">
+      A PyTorch generative adversarial network reconstructed in client-side TypeScript using fused BatchNorm +
+      <code>Float32Array</code> tensors—fast enough (~2ms/pass) to scrub and spherical-interpolate 128D latent space at
+      60fps.
+    </p>
+  </div>
+
+  <article class="project-content">
+    <section
+      class="hw-panel gan-bench"
+      data-gan-workbench
+      data-weights-url={GAN_WEIGHTS_URL}
+      data-expected-bytes={ganModel.bytes}
+      transition:name="proj-frame-gan-mnist"
+    >
+      <div class="hw-panel-header">
+        <span>GENERATOR WORKBENCH // 128D → 512 → 1024 → 1024 → 28×28</span>
+        <span class="osd-badge" data-gan-ms>FWD — MS</span>
+      </div>
+
+      <!-- Streaming Download Bar -->
+      <div class="gan-dl-bar-wrap" data-gan-dl-wrap>
+        <div class="gan-dl-meta osd-mono">
+          <span>EDGE WEIGHT STREAM</span>
+          <span data-gan-dl-pct>CONNECTING…</span>
+        </div>
+        <div class="fuzzer-progress"><span data-gan-dl-bar style="width: 4%"></span></div>
+      </div>
+
+      <div class="gan-main-grid">
+        <!-- Output CRT Screen -->
+        <div class="gan-crt-col">
+          <div class="gan-crt-frame">
+            <canvas class="gan-main-canvas" width="28" height="28" data-gan-main aria-label="Generated 28x28 MNIST digit"></canvas>
+            <span class="osd-text gan-crt-tag">OUT // 28×28 TANH</span>
+          </div>
+
+          <div class="vtx-switch gan-palette-bar" role="group" aria-label="Output false-color palette">
+            <button type="button" class="vtx-opt is-active" data-gan-palette="phosphor">PHOSPHOR</button>
+            <button type="button" class="vtx-opt" data-gan-palette="mono">MONO</button>
+            <button type="button" class="vtx-opt" data-gan-palette="thermal">THERMAL</button>
+          </div>
+        </div>
+
+        <!-- 2D Latent Subspace Touchpad -->
+        <div class="gan-pad-col">
+          <div class="gan-pad-header osd-mono">
+            <span>128D LATENT SUBSPACE PAD (HOVER / DRAG)</span>
+            <span data-gan-pad-coords>U 0.00 · V 0.00</span>
+          </div>
+          <div class="gan-xy-pad" data-gan-pad>
+            <div class="pad-cross-h" aria-hidden="true"></div>
+            <div class="pad-cross-v" aria-hidden="true"></div>
+            <span class="pad-cursor" data-gan-pad-dot style="left: 50%; top: 50%;"></span>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="gan-ctrl-col">
+          <button type="button" class="hw-btn primary" data-gan-sample disabled>Sample Random z 🎲</button>
+          <button type="button" class="hw-btn" data-gan-drift disabled>Auto-Drift (Slerp): OFF</button>
+          <button type="button" class="hw-btn" data-gan-reseed disabled>New 128D Subspace ↻</button>
+          <button type="button" class="hw-btn warn" data-gan-load>Retry Weight Stream</button>
+          <p class="gan-status-note" data-gan-status>Initializing generator pipeline…</p>
+        </div>
+      </div>
+
+      <!-- Live 4-Layer Activation Strip -->
+      <div class="gan-layers-strip">
+        <div class="layer-card">
+          <span class="osd-mono">L1 · LINEAR+BN+LRELU (512)</span>
+          <canvas width="32" height="16" data-gan-l1></canvas>
+        </div>
+        <div class="layer-card">
+          <span class="osd-mono">L2 · LINEAR+BN+LRELU (1024)</span>
+          <canvas width="32" height="32" data-gan-l2></canvas>
+        </div>
+        <div class="layer-card">
+          <span class="osd-mono">L3 · LINEAR+BN+LRELU (1024)</span>
+          <canvas width="32" height="32" data-gan-l3></canvas>
+        </div>
+        <div class="layer-card">
+          <span class="osd-mono">L4 · FINAL TANH (1×28×28)</span>
+          <canvas width="28" height="28" data-gan-l4></canvas>
+        </div>
+      </div>
+    </section>
+
+    <h2>Architecture Notes</h2>
+    <p>
+      Trained in PyTorch on <a href="https://en.wikipedia.org/wiki/MNIST_database">MNIST</a> and exported as versioned,
+      SHA-256-verified JSON (<a href={GAN_WEIGHTS_URL} data-astro-reload>raw weights descriptor</a>) cached at the
+      Cloudflare edge. On load, BatchNorm running statistics are fused directly into scale-and-shift vectors alongside
+      flat <code>Float32Array</code> weight matrices so each 2.45M-parameter pass executes in ~2ms without GC churn.
+    </p>
+  </article>
+
+  <script>
+    import { initGanWorkbench } from '../../scripts/demos/gan-workbench';
+    initGanWorkbench();
+    document.addEventListener('astro:page-load', initGanWorkbench);
+  </script>
+</FpvShellLayout>
+
+<style>
+  .gan-bench {
+    margin: 24px 0 36px;
+  }
+
+  .gan-dl-bar-wrap {
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    background: var(--void-deep);
+    border: 1px solid var(--line);
+  }
+
+  .gan-dl-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--phosphor);
+    margin-bottom: 8px;
+  }
+
+  .gan-main-grid {
+    display: grid;
+    grid-template-columns: 236px minmax(220px, 1fr) minmax(230px, 0.9fr);
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .gan-crt-col {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+
+  .gan-crt-frame {
+    position: relative;
+    aspect-ratio: 1;
+    border: 1px solid var(--line-strong);
+    background: #020503;
+    overflow: hidden;
+    box-shadow: 0 0 28px rgba(166, 255, 77, 0.14);
+  }
+
+  .gan-main-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .gan-crt-tag {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-size: 0.62rem;
+    color: var(--phosphor);
+  }
+
+  .gan-palette-bar {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .gan-palette-bar .vtx-opt {
+    flex: 1;
+  }
+
+  .gan-pad-col {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 8px;
+  }
+
+  .gan-pad-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .gan-xy-pad {
+    position: relative;
+    min-height: 210px;
+    border: 1px solid var(--line);
+    background-color: #040906;
+    background-image:
+      linear-gradient(to right, rgba(166, 255, 77, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(166, 255, 77, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    cursor: not-allowed;
+    opacity: 0.55;
+    touch-action: none;
+    overflow: hidden;
+  }
+
+  .gan-xy-pad.is-ready {
+    cursor: crosshair;
+    opacity: 1;
+    border-color: var(--line-strong);
+  }
+
+  .pad-cross-h,
+  .pad-cross-v {
+    position: absolute;
+    background: rgba(166, 255, 77, 0.22);
+    pointer-events: none;
+  }
+
+  .pad-cross-h {
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+  }
+
+  .pad-cross-v {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+  }
+
+  .pad-cursor {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2px solid var(--phosphor);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--phosphor);
+    pointer-events: none;
+  }
+
+  .gan-ctrl-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .gan-status-note {
+    margin: auto 0 0;
+    padding: 10px 12px;
+    border-left: 2px solid var(--phosphor);
+    background: var(--void-deep);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .gan-layers-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  .layer-card {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    background: var(--void-deep);
+  }
+
+  .layer-card span {
+    font-size: 0.64rem;
+    color: var(--muted);
+  }
+
+  .layer-card canvas {
+    width: 100%;
+    height: 76px;
+    display: block;
+    image-rendering: pixelated;
+    background: #020503;
+    border: 1px solid rgba(166, 255, 77, 0.16);
+  }
+
+  @media (max-width: 920px) {
+    .gan-main-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gan-crt-col {
+      max-width: 260px;
+      justify-self: center;
+      width: 100%;
+    }
+
+    .gan-layers-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

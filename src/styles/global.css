@@ -1,0 +1,566 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: transparent;
+  color: var(--text);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Fixed Background WebGL Feed */
+.fpv-canvas-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, #0b1811 0%, #050907 75%);
+}
+
+.fpv-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Scanline + Goggle Vignette Screen Overlay */
+.fpv-crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, var(--scanline-opacity)) 3px,
+      rgba(0, 0, 0, 0) 4px
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 56%,
+      rgba(2, 5, 3, var(--vignette-opacity)) 100%
+    );
+  transition: opacity 220ms ease;
+}
+
+html[data-vtx='analog'] .fpv-crt-overlay {
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.88), inset 0 0 24px rgba(166, 255, 77, 0.08);
+}
+
+/* Subtle VTX Sync Shimmer Overlay (Channel-Hop & Boot Sync) */
+.hdzero-burst-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(166, 255, 77, 0.12) 100%);
+}
+
+html.is-channel-hopping .hdzero-burst-layer {
+  animation: hdzero-hop 150ms ease-out forwards;
+}
+
+html.is-boot-syncing .hdzero-burst-layer {
+  animation: osd-boot-sync 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+html.is-segfaulting body {
+  animation: segfault-shake 460ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes hdzero-hop {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes osd-boot-sync {
+  0% {
+    opacity: 0.7;
+    background-color: rgba(166, 255, 77, 0.14);
+  }
+  40% {
+    opacity: 0.3;
+    background-color: rgba(166, 255, 77, 0.04);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes segfault-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-9px, 4px, 0) skewX(-1.5deg); }
+  26% { transform: translate3d(10px, -5px, 0) skewX(1.8deg); }
+  42% { transform: translate3d(-7px, 3px, 0) skewX(-1deg); }
+  58% { transform: translate3d(6px, -2px, 0); }
+  76% { transform: translate3d(-3px, 2px, 0); }
+}
+
+@keyframes osd-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+/* Main Foreground Content Container */
+.fpv-viewport {
+  position: relative;
+  z-index: 5;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 92px 32px 80px;
+  min-height: calc(100vh - 64px);
+}
+
+/* Typography Hierarchy */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--osd-white);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-shadow: var(--heading-chroma);
+  margin: 0 0 16px;
+}
+
+h1 {
+  font-size: clamp(2.35rem, 5.2vw, 4.35rem);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+h2 {
+  font-size: clamp(1.4rem, 2.5vw, 1.95rem);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+a {
+  color: var(--phosphor);
+  text-underline-offset: 4px;
+  transition: color 140ms ease, text-shadow 140ms ease;
+}
+
+a:hover {
+  color: var(--phosphor-bright);
+  text-shadow: 0 0 10px var(--phosphor-glow);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--phosphor);
+  outline-offset: 3px;
+}
+
+code, pre, .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* MAX7456 OSD Character Utility */
+.osd-text {
+  font-family: var(--font-osd);
+  color: var(--osd-white);
+  text-shadow: var(--osd-outline);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.osd-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--osd-outline);
+  letter-spacing: 0.04em;
+}
+
+.osd-blink {
+  animation: osd-blink 680ms steps(2, end) infinite;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--phosphor);
+  margin: 0 0 12px;
+}
+
+.eyebrow::before {
+  content: '//';
+  color: var(--muted);
+}
+
+.lead {
+  font-size: 1.14rem;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 720px;
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+/* Chamfered Hardware Panels */
+.hw-panel {
+  position: relative;
+  background: var(--panel);
+  backdrop-filter: blur(var(--hud-blur));
+  border: 1px solid var(--line);
+  clip-path: var(--chamfer-panel);
+  padding: 24px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(166, 255, 77, 0.08);
+}
+
+.hw-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  margin: -24px -24px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--hazard-Phosphor), rgba(166, 255, 77, 0.05);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--phosphor);
+}
+
+.hw-panel-header.warn {
+  background: var(--hazard-warn), var(--warn-dim);
+  border-bottom-color: rgba(255, 176, 32, 0.4);
+  color: var(--warn);
+}
+
+.hw-panel-header.crit {
+  background: var(--hazard-crit), var(--crit-dim);
+  border-bottom-color: rgba(255, 42, 75, 0.45);
+  color: var(--crit);
+}
+
+/* Tactile Mechanical Buttons (.button kept compatible with legacy demo JS) */
+button,
+.button,
+.hw-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 18px;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--osd-white);
+  background: var(--panel-elevated);
+  border: 1px solid var(--line-strong);
+  clip-path: var(--chamfer-xs);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 90ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
+}
+
+button:hover:not(:disabled),
+.button:hover:not(:disabled),
+.hw-btn:hover:not(:disabled) {
+  background: var(--panel-hover);
+  border-color: var(--phosphor);
+  color: var(--phosphor-bright);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.65), 0 0 16px rgba(166, 255, 77, 0.22);
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled),
+.button:active:not(:disabled),
+.hw-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled,
+.button:disabled,
+.hw-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: var(--line-muted);
+}
+
+.button.primary,
+.hw-btn.primary {
+  background: var(--phosphor);
+  border-color: var(--phosphor-bright);
+  color: #061108;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.button.primary:hover:not(:disabled),
+.hw-btn.primary:hover:not(:disabled) {
+  background: var(--phosphor-bright);
+  color: #040b05;
+  box-shadow: 0 0 22px rgba(166, 255, 77, 0.45);
+}
+
+.hw-btn.warn {
+  border-color: var(--warn);
+  color: var(--warn);
+  background: rgba(255, 176, 32, 0.1);
+}
+
+.hw-btn.warn:hover:not(:disabled) {
+  background: rgba(255, 176, 32, 0.2);
+  box-shadow: 0 0 18px rgba(255, 176, 32, 0.3);
+}
+
+.hw-btn.crit {
+  border-color: var(--crit);
+  color: var(--crit);
+  background: rgba(255, 42, 75, 0.12);
+}
+
+.hw-btn.crit:hover:not(:disabled) {
+  background: rgba(255, 42, 75, 0.24);
+  box-shadow: 0 0 20px rgba(255, 42, 75, 0.38);
+}
+
+/* OSD Badges */
+.osd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  background: rgba(5, 9, 7, 0.85);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--phosphor);
+}
+
+.osd-badge.warn {
+  border-color: rgba(255, 176, 32, 0.55);
+  color: var(--warn);
+}
+
+.osd-badge.crit {
+  border-color: rgba(255, 42, 75, 0.65);
+  color: var(--crit);
+}
+
+/* Skip Link */
+.skip {
+  position: fixed;
+  left: 20px;
+  top: -90px;
+  background: var(--phosphor);
+  color: #061108;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 10px 16px;
+  z-index: 100;
+}
+
+.skip:focus {
+  top: 14px;
+}
+
+/* Footer */
+.site-footer {
+  position: relative;
+  z-index: 5;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 32px 42px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.site-footer .footer-callsign {
+  margin-right: auto;
+}
+
+/* Reusable 3D Spring Magnetic Card Overlays (Glare + Target-Lock Reticle) */
+[data-tilt-card] {
+  position: relative;
+  transform-style: preserve-3d;
+  --glare-x: 50%;
+  --glare-y: 50%;
+}
+
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle 210px at var(--glare-x) var(--glare-y),
+    rgba(166, 255, 77, 0.16),
+    rgba(0, 255, 136, 0.05) 45%,
+    transparent 75%
+  );
+  transition: opacity 180ms ease;
+}
+
+[data-tilt-card].is-locked .tilt-glare {
+  opacity: 1;
+}
+
+.tilt-reticle {
+  position: absolute;
+  inset: 6px;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.tilt-reticle i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--phosphor);
+  border-style: solid;
+  box-shadow: 0 0 8px rgba(166, 255, 77, 0.45);
+}
+
+.tilt-reticle i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.tilt-reticle i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.tilt-reticle i:nth-child(3) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+.tilt-reticle i:nth-child(4) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+
+/* View Transitions Morph & Tactical Wipe Choreography */
+::view-transition-group(*) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(fpv-stage) {
+  animation: fpv-stage-out 130ms ease-in both;
+}
+
+::view-transition-new(fpv-stage) {
+  animation: fpv-stage-in 220ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+}
+
+@keyframes fpv-stage-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-8px) scale(0.992); }
+}
+
+@keyframes fpv-stage-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.994); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+html[data-vtx='bench']::view-transition-group(*),
+html[data-vtx='bench']::view-transition-old(*),
+html[data-vtx='bench']::view-transition-new(*) {
+  animation-duration: 0.01ms !important;
+}
+
+@media (max-width: 760px) {
+  .fpv-viewport {
+    padding: 124px 16px 56px;
+  }
+
+  .hw-panel {
+    padding: 18px;
+  }
+
+  .hw-panel-header {
+    margin: -18px -18px 16px;
+  }
+
+  .site-footer {
+    padding: 18px 16px 36px;
+  }
+}
+
+/* BENCH mode enforces reduced motion (auto-selected on first visit if OS prefers-reduced-motion is on,
+   while still letting users explicitly opt into HDZERO / ANALOG motion via the HUD VTX switch). */
+html[data-vtx='bench'] *,
+html[data-vtx='bench'] *::before,
+html[data-vtx='bench'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .fpv-canvas-wrap,
+  .fpv-crt-overlay,
+  .hdzero-burst-layer,
+  .osd-topbar,
+  .osd-frame-overlay,
+  .site-footer,
+  .skip,
+  .resume-toolbar,
+  .resume-print-help {
+    display: none !important;
+  }
+
+  .fpv-viewport {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}
