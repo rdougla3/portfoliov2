@@ -7,23 +7,25 @@ const { values } = parseArgs({
   options: {
     'dry-run': { type: 'boolean', default: false },
     'rotate-signing-secret': { type: 'boolean', default: false },
+    'rotate-mint-key': { type: 'boolean', default: false },
     'callback-key': { type: 'string', default: '' },
     site: { type: 'string', default: 'https://portfoliov2.observalabs.link' },
   },
 });
 
-function hasExistingWranglerSecret(name, dryRun) {
-  if (dryRun) return false;
+function getExistingWranglerSecrets(dryRun) {
+  if (dryRun) return new Set();
   const result = spawnSync('npx', ['wrangler', 'secret', 'list'], {
     stdio: ['ignore', 'pipe', 'ignore'],
     encoding: 'utf8',
   });
-  if (result.status !== 0 || !result.stdout) return false;
+  if (result.status !== 0 || !result.stdout) return new Set();
   try {
     const parsed = JSON.parse(result.stdout);
-    return Array.isArray(parsed) && parsed.some((entry) => entry && entry.name === name);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.map((entry) => entry?.name).filter(Boolean));
   } catch {
-    return false;
+    return new Set();
   }
 }
 
@@ -43,23 +45,35 @@ function putWranglerSecret(name, secretValue, dryRun) {
   }
 }
 
-const mintApiKey = (process.env.PASS_MINT_API_KEY || '').trim() || randomBytes(32).toString('base64url');
+const existingSecrets = getExistingWranglerSecrets(values['dry-run']);
+
 const envSigningSecret = (process.env.ACCESS_SIGNING_SECRET || '').trim();
 const shouldGenerateSigningSecret =
-  values['rotate-signing-secret'] ||
-  (!envSigningSecret && !hasExistingWranglerSecret('ACCESS_SIGNING_SECRET', values['dry-run']));
+  values['rotate-signing-secret'] || (!envSigningSecret && !existingSecrets.has('ACCESS_SIGNING_SECRET'));
 const signingSecret = envSigningSecret || (shouldGenerateSigningSecret ? randomBytes(32).toString('base64url') : '');
+
+const envMintKey = (process.env.PASS_MINT_API_KEY || '').trim();
+const shouldGenerateMintKey =
+  values['rotate-mint-key'] || (!envMintKey && !existingSecrets.has('PASS_MINT_API_KEY'));
+const mintApiKey = envMintKey || (shouldGenerateMintKey ? randomBytes(32).toString('base64url') : '');
+
 const callbackKey = (values['callback-key'] || process.env.REACTIVE_APPLY_CALLBACK_KEY || '').trim();
 
 if (signingSecret) {
   putWranglerSecret('ACCESS_SIGNING_SECRET', signingSecret, values['dry-run']);
 } else {
   console.log(
-    'Note: ACCESS_SIGNING_SECRET already exists on this Worker (pass --rotate-signing-secret to generate & publish a new one).',
+    'ACCESS_SIGNING_SECRET already exists on this Worker (pass --rotate-signing-secret to generate a new one).',
   );
 }
 
-putWranglerSecret('PASS_MINT_API_KEY', mintApiKey, values['dry-run']);
+if (mintApiKey) {
+  putWranglerSecret('PASS_MINT_API_KEY', mintApiKey, values['dry-run']);
+} else {
+  console.log(
+    'PASS_MINT_API_KEY already exists on this Worker (pass --rotate-mint-key to generate a new one).',
+  );
+}
 
 if (callbackKey) {
   putWranglerSecret('REACTIVE_APPLY_CALLBACK_KEY', callbackKey, values['dry-run']);
@@ -68,11 +82,15 @@ if (callbackKey) {
 const base = values.site.replace(/\/+$/, '');
 console.log('\n=== PORTFOLIO PASS MINTER CREDENTIALS ===');
 console.log(`Minting API endpoint : ${base}/api/passes/mint`);
-console.log(`Minting API key      : ${mintApiKey}`);
+if (mintApiKey) {
+  console.log(`Minting API key      : ${mintApiKey}`);
+} else {
+  console.log('Minting API key      : (unchanged — existing Worker secret preserved)');
+}
 if (signingSecret) {
   console.log(`Signing secret       : ${signingSecret}`);
 }
-if (!callbackKey) {
+if (!callbackKey && !existingSecrets.has('REACTIVE_APPLY_CALLBACK_KEY')) {
   console.log(
     '\nTo push open/click callbacks back to Reactive Apply, create an API key in Reactive Apply (Settings -> Developer -> API keys) and run:\n' +
       '  npm run publish-pass-secrets -- --callback-key "<reactive-apply-api-key>"',
