@@ -12,13 +12,17 @@
     "directory": "dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/lab", "/lab/*", "/api/*", "/modules/*", "/style.css", "/assets/models/gan-generator-weights*.json"]
+    "run_worker_first": ["/p/*", "/lab", "/lab/*", "/api/*", "/modules/*", "/style.css", "/assets/models/gan-generator-weights*.json"]
   },
   "durable_objects": {
     "bindings": [
       {
         "name": "QUOTA_GUARD",
         "class_name": "QuotaGuard"
+      },
+      {
+        "name": "RECRUITER_HUB",
+        "class_name": "RecruiterHub"
       }
     ]
   },
@@ -26,6 +30,10 @@
     {
       "tag": "v1",
       "new_sqlite_classes": ["QuotaGuard"]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["RecruiterHub"]
     }
   ],
   "ratelimits": [

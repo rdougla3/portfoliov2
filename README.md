@@ -56,6 +56,12 @@ Mint a time-limited, quota-capped recruiter URL locally (no database write requi
 ACCESS_SIGNING_SECRET="<your-secret>" npm run mint-pass -- --label "recruiter-name" --days 30 --quota 25 --vtx hdzero
 ```
 
+Or provision automated per-application short-link pass minting (`/api/passes/mint`, `/p/:token`, and `/api/passes/events`) for Reactive Apply:
+
+```bash
+npm run publish-pass-secrets -- --callback-key "<reactive-apply-api-key>"
+```
+
 ## Source Structure
 
 | Path | Purpose |

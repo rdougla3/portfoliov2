@@ -46,13 +46,69 @@ async function computeHmacBase64Url(secret: string, message: string): Promise<st
   return bytesToBase64Url(new Uint8Array(sig));
 }
 
-async function constantTimeEqualStrings(a: string, b: string): Promise<boolean> {
+export async function constantTimeEqualStrings(a: string, b: string): Promise<boolean> {
   const enc = new TextEncoder();
   const [hashA, hashB] = await Promise.all([
     crypto.subtle.digest('SHA-256', enc.encode(a)),
     crypto.subtle.digest('SHA-256', enc.encode(b)),
   ]);
-  return crypto.subtle.timingSafeEqual(hashA, hashB);
+  if (typeof crypto.subtle.timingSafeEqual === 'function') {
+    return crypto.subtle.timingSafeEqual(hashA, hashB);
+  }
+  const viewA = new Uint8Array(hashA);
+  const viewB = new Uint8Array(hashB);
+  let diff = viewA.length ^ viewB.length;
+  for (let i = 0; i < viewA.length; i++) {
+    diff |= viewA[i] ^ (viewB[i] ?? 0);
+  }
+  return diff === 0;
+}
+
+function randomBase64Url(byteLength: number): string {
+  const bytes = new Uint8Array(byteLength);
+  crypto.getRandomValues(bytes);
+  return bytesToBase64Url(bytes);
+}
+
+export interface MintAccessPassOptions {
+  secret: string;
+  label: string;
+  days?: number;
+  quota?: number;
+  jti?: string;
+  nowSec?: number;
+}
+
+export async function mintAccessPassToken(
+  options: MintAccessPassOptions,
+): Promise<{ token: string; payload: AccessPassPayload }> {
+  const trimmedSecret = options.secret.trim();
+  if (trimmedSecret.length < 16) {
+    throw new Error('ACCESS_SIGNING_SECRET must be at least 16 characters.');
+  }
+
+  const days = Math.max(1, Math.min(365, Number(options.days) || 45));
+  const quota = Math.max(1, Math.min(500, Math.floor(Number(options.quota) || 25)));
+  const nowSec = options.nowSec ?? Math.floor(Date.now() / 1000);
+  const expSec = nowSec + Math.round(days * 86400);
+  const jti = (options.jti || '').trim() || randomBase64Url(9);
+  const sub = (options.label || '').trim().slice(0, 160) || 'recruiter';
+
+  const payload: AccessPassPayload = {
+    jti,
+    sub,
+    iat: nowSec,
+    exp: expSec,
+    quota,
+  };
+
+  const payloadBytes = new TextEncoder().encode(JSON.stringify(payload));
+  const payloadB64 = bytesToBase64Url(payloadBytes);
+  const sigB64 = await computeHmacBase64Url(trimmedSecret, payloadB64);
+  return {
+    token: `${payloadB64}.${sigB64}`,
+    payload,
+  };
 }
 
 export async function verifyAccessPass(token: string | null | undefined, secret: string | undefined): Promise<VerifyPassResult> {

@@ -1,6 +1,6 @@
 import { fpvSynth } from './audio/fpv-synth';
 import { bindMagneticTiltCards, bindMechanicalButtons, runHudPageEntrance } from './motion/primitives';
-import { capturePassFromUrl } from './state/access-pass-client';
+import { capturePassFromUrl, initPassTelemetry } from './state/access-pass-client';
 import { getFpvStore, type VtxMode } from './state/vtx-store';
 import { mountFlightGrid } from './webgl/flight-grid';
 
@@ -13,6 +13,7 @@ declare global {
 export function initFpvShell(): void {
   const store = getFpvStore();
   capturePassFromUrl();
+  initPassTelemetry();
 
   const canvas = document.getElementById('fpv-flight-canvas') as HTMLCanvasElement | null;
   if (canvas) {

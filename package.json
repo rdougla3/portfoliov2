@@ -8,6 +8,7 @@
     "build": "node scripts/check-photo-metadata.mjs && astro build",
     "preview": "astro preview",
     "mint-pass": "node scripts/mint-access-pass.mjs",
+    "publish-pass-secrets": "node scripts/publish-pass-secrets.mjs",
     "types": "wrangler types",
     "check": "node scripts/check-photo-metadata.mjs",
     "deploy": "wrangler deploy"
