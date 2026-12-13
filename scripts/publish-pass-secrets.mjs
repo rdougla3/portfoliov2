@@ -12,6 +12,21 @@ const { values } = parseArgs({
   },
 });
 
+function hasExistingWranglerSecret(name, dryRun) {
+  if (dryRun) return false;
+  const result = spawnSync('npx', ['wrangler', 'secret', 'list'], {
+    stdio: ['ignore', 'pipe', 'ignore'],
+    encoding: 'utf8',
+  });
+  if (result.status !== 0 || !result.stdout) return false;
+  try {
+    const parsed = JSON.parse(result.stdout);
+    return Array.isArray(parsed) && parsed.some((entry) => entry && entry.name === name);
+  } catch {
+    return false;
+  }
+}
+
 function putWranglerSecret(name, secretValue, dryRun) {
   if (dryRun) {
     console.log(`[dry-run] Would publish ${name} (${secretValue.length} chars) to Cloudflare Worker Secrets.`);
@@ -29,17 +44,18 @@ function putWranglerSecret(name, secretValue, dryRun) {
 }
 
 const mintApiKey = (process.env.PASS_MINT_API_KEY || '').trim() || randomBytes(32).toString('base64url');
-const signingSecret =
-  values['rotate-signing-secret']
-    ? randomBytes(32).toString('base64url')
-    : (process.env.ACCESS_SIGNING_SECRET || '').trim();
+const envSigningSecret = (process.env.ACCESS_SIGNING_SECRET || '').trim();
+const shouldGenerateSigningSecret =
+  values['rotate-signing-secret'] ||
+  (!envSigningSecret && !hasExistingWranglerSecret('ACCESS_SIGNING_SECRET', values['dry-run']));
+const signingSecret = envSigningSecret || (shouldGenerateSigningSecret ? randomBytes(32).toString('base64url') : '');
 const callbackKey = (values['callback-key'] || process.env.REACTIVE_APPLY_CALLBACK_KEY || '').trim();
 
 if (signingSecret) {
   putWranglerSecret('ACCESS_SIGNING_SECRET', signingSecret, values['dry-run']);
 } else {
   console.log(
-    'Note: ACCESS_SIGNING_SECRET not set in env (leaving existing Worker secret intact; pass --rotate-signing-secret to generate & publish a new one).',
+    'Note: ACCESS_SIGNING_SECRET already exists on this Worker (pass --rotate-signing-secret to generate & publish a new one).',
   );
 }
 
