@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+data
+models
+.venv
+.runtime
+__pycache__
+*.pyc
+*.log
+.env*

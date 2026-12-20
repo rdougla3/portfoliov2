@@ -1,0 +1,137 @@
+name: Backend CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  deployments: write
+  pull-requests: read
+
+concurrency:
+  group: backend-production
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  deploy:
+    name: Deploy verified backend
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Resolve verified main commit and CI run
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_FULL_NAME: ${{ github.event.workflow_run.head_repository.full_name }}
+        run: |
+          node - <<'EOF'
+          const { execFileSync } = require("node:child_process");
+          const fs = require("node:fs");
+
+          const repo = process.env.REPO;
+          const eventName = process.env.EVENT_NAME;
+          const runId = process.env.RUN_ID;
+          const runEvent = process.env.RUN_EVENT;
+          const runSha = process.env.RUN_SHA;
+          const headBranch = process.env.HEAD_BRANCH;
+          const headOwner = process.env.HEAD_OWNER;
+          const headFullName = process.env.HEAD_FULL_NAME;
+
+          const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+          const ghJson = (path) =>
+            JSON.parse(execFileSync("gh", ["api", path], { encoding: "utf8" }));
+          const emit = (proceed, sha = "", ciId = "") => {
+            fs.appendFileSync(
+              process.env.GITHUB_OUTPUT,
+              `proceed=${proceed}\ndeploy_sha=${sha}\nci_run_id=${ciId}\n`,
+            );
+          };
+
+          (async () => {
+            if (eventName === "workflow_run") {
+              if (runEvent === "push" && headBranch === "main" && headFullName === repo) {
+                emit("true", runSha, runId);
+                return;
+              }
+              if (runEvent !== "pull_request" || !headBranch || !headOwner) {
+                emit("false");
+                return;
+              }
+              // Give GitHub's queued auto-merge up to ~24s to finalize squash-merging into main after PR CI passes.
+              for (let attempt = 0; attempt < 8; attempt++) {
+                await sleep(3000);
+                const prs = ghJson(
+                  `repos/${repo}/pulls?state=closed&base=main&head=${encodeURIComponent(`${headOwner}:${headBranch}`)}`,
+                );
+                const merged = Array.isArray(prs)
+                  ? prs.find((pr) => Boolean(pr.merged_at) && pr.head?.sha === runSha && pr.merge_commit_sha)
+                  : null;
+                if (merged) {
+                  console.log(`Confirmed PR #${merged.number} squash-merged into main as ${merged.merge_commit_sha}.`);
+                  emit("true", merged.merge_commit_sha, runId);
+                  return;
+                }
+              }
+              console.log(`PR ${headOwner}:${headBranch} is not merged into main — skipping Backend CD.`);
+              emit("false");
+              return;
+            }
+
+            // workflow_dispatch: resolve current main HEAD and locate its passing CI run (direct or squash-merged PR).
+            const mainHead = ghJson(`repos/${repo}/git/ref/heads/main`)?.object?.sha;
+            if (!mainHead) throw new Error("Unable to resolve refs/heads/main");
+
+            const candidateShas = [mainHead];
+            const pulls = ghJson(`repos/${repo}/commits/${mainHead}/pulls`);
+            if (Array.isArray(pulls)) {
+              for (const pr of pulls) {
+                if (pr.merge_commit_sha === mainHead && pr.head?.sha) {
+                  candidateShas.push(pr.head.sha);
+                }
+              }
+            }
+
+            for (const sha of candidateShas) {
+              const runs = ghJson(`repos/${repo}/actions/runs?head_sha=${sha}&status=completed&per_page=20`)?.workflow_runs || [];
+              const passing = runs.find(
+                (r) => r.path === ".github/workflows/ci.yml" && r.conclusion === "success",
+              );
+              if (passing) {
+                console.log(`Resolved verified CI run ${passing.id} for main commit ${mainHead}.`);
+                emit("true", mainHead, String(passing.id));
+                return;
+              }
+            }
+            throw new Error(`No passing CI workflow run found for main commit ${mainHead}`);
+          })();
+          EOF
+
+      - name: Check out verified source
+        if: steps.gate.outputs.proceed == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.gate.outputs.deploy_sha }}
+          persist-credentials: false
+
+      - name: Request rolling deployment and wait for host health checks
+        if: steps.gate.outputs.proceed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN_ID: ${{ steps.gate.outputs.ci_run_id }}
+          DEPLOY_SHA: ${{ steps.gate.outputs.deploy_sha }}
+        run: python3 tooling/deployment/backend_request.py
