@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  ASTRO_TELEMETRY_DISABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  frontend:
+    name: Verify Frontend & Cloudflare Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: "npm"
+
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify photo metadata sanitization
+        run: npm run check
+
+      - name: Run Worker pass-minter unit tests
+        run: npm run test:frontend
+
+      - name: Build Astro static assets
+        run: npm run build
+
+      - name: Validate Cloudflare Worker bundle offline
+        run: npx wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker-dry-run"
+
+  backend:
+    name: Verify Backend Services & Deployment Tooling
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run rolling deployment controller unit tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tooling/deployment/test_backend.py
+
+      - name: Build and verify Gateway Docker image & GAN weights integrity
+        run: |
+          docker build -f services/gateway/Dockerfile \
+            --build-arg "APP_REVISION=${GITHUB_SHA}" \
+            -t "ci/portfolio-gateway:${GITHUB_SHA}" .
+          docker run -d --rm --name ci-gateway \
+            --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+            -p 127.0.0.1:18080:8080 "ci/portfolio-gateway:${GITHUB_SHA}"
+          trap 'docker rm -f ci-gateway >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:18080/healthz >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18080/healthz | grep -qx "ok"
+          gw_json="$(curl -fsS http://127.0.0.1:18080/api/gateway-health)"
+          echo "$gw_json"
+          weights_url="$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d["status"]=="healthy"; print(d["weights_url"])' "$gw_json")"
+          curl -fsSI -H "Accept-Encoding: gzip" "http://127.0.0.1:18080${weights_url}" | grep -i "content-encoding: gzip"
+
+      - name: Build and verify Collision Lab Docker image, Node simulation tests & PyTorch training tests
+        run: |
+          docker build -f services/collision-lab/Dockerfile \
+            --build-arg "APP_REVISION=${GITHUB_SHA}" \
+            -t "ci/portfolio-collision-lab:${GITHUB_SHA}" services/collision-lab
+          docker run --rm "ci/portfolio-collision-lab:${GITHUB_SHA}" \
+            sh -c "node --test test/*.test.js"
+          docker run --rm "ci/portfolio-collision-lab:${GITHUB_SHA}" \
+            .venv/bin/python -m unittest discover -s training/tests -v
+          docker run -d --rm --name ci-lab \
+            -p 127.0.0.1:15173:5173 "ci/portfolio-collision-lab:${GITHUB_SHA}"
+          trap 'docker rm -f ci-lab >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:15173/api/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          lab_json="$(curl -fsS http://127.0.0.1:15173/api/health)"
+          echo "$lab_json"
+          python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d["status"]=="healthy" and d["examples"]==3' "$lab_json"
+          curl -fsS http://127.0.0.1:15173/ | grep -q "/modules/"

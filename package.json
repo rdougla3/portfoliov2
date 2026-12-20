@@ -11,6 +11,10 @@
     "publish-pass-secrets": "node scripts/publish-pass-secrets.mjs",
     "types": "wrangler types",
     "check": "node scripts/check-photo-metadata.mjs",
+    "test:frontend": "node --experimental-strip-types --test scripts/pass-minter.test.mjs",
+    "test:deploy": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tooling/deployment/test_backend.py",
+    "test:lab": "npm --prefix services/collision-lab test",
+    "test": "npm run check && npm run test:frontend && npm run test:deploy",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

@@ -1,0 +1,46 @@
+# Production server-stack integration for rolling zero-downtime backend CD.
+# Release containers (portfolio-gateway-* and portfolio-collision-lab-*) are managed by tooling/deployment/backend.py.
+services:
+  portfolio-router:
+    image: nginx:1.28-alpine
+    container_name: portfolio-router
+    restart: unless-stopped
+    user: "101:101"
+    entrypoint: ["nginx"]
+    command: ["-g", "daemon off;"]
+    ports:
+      - "127.0.0.1:${PORTFOLIO_PORT:-8081}:8080"
+    volumes:
+      - ${HOME}/.local/state/portfoliov2/backend-cd/router:/etc/nginx:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    read_only: true
+    networks:
+      - portfolio_net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    pids_limit: 32
+    logging:
+      driver: local
+      options:
+        max-size: 5m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+networks:
+  portfolio_net:
+    name: portfolio_net
+    driver: bridge
+
+volumes:
+  collision-runtime:
+    external: true
+    name: portfolio_collision-runtime

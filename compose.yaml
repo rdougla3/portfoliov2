@@ -1,0 +1,48 @@
+# Replicable standalone backend stack for Portfolio v1 & v2 (GAN weights gateway + Collision Lab).
+# On a fresh machine: `docker compose up -d --build`
+services:
+  portfolio-gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+      args:
+        APP_REVISION: "${APP_REVISION:-standalone}"
+    command: ["-c", "/etc/nginx/standalone.conf", "-g", "daemon off;"]
+    ports:
+      - "127.0.0.1:${PORTFOLIO_PORT:-8081}:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    pids_limit: 32
+    depends_on:
+      collision-lab:
+        condition: service_healthy
+
+  collision-lab:
+    build:
+      context: ./services/collision-lab
+      dockerfile: Dockerfile
+      args:
+        APP_REVISION: "${APP_REVISION:-standalone}"
+    restart: unless-stopped
+    init: true
+    cpus: 4
+    mem_limit: 3g
+    pids_limit: 128
+    volumes:
+      - collision-runtime:/app/.runtime
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  collision-runtime:

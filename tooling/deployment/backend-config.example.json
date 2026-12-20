@@ -1,0 +1,22 @@
+{
+  "repository": "rdougla3/portfoliov2",
+  "source_url": "https://github.com/rdougla3/portfoliov2.git",
+  "branch": "main",
+  "directory": "/home/USER/.local/state/portfoliov2/backend-cd",
+  "gateway_image_repository": "local/portfolio-gateway",
+  "gateway_container_prefix": "portfolio-gateway",
+  "lab_image_repository": "local/portfolio-collision-lab",
+  "lab_container_prefix": "portfolio-collision-lab",
+  "router": "portfolio-router",
+  "network": "portfolio_net",
+  "runtime_volume": "portfolio_collision-runtime",
+  "daemons": [],
+  "router_url": "http://127.0.0.1:8081",
+  "public_urls": [
+    "https://portfolio.observalabs.link",
+    "https://portfoliov2.observalabs.link"
+  ],
+  "health_timeout": 180,
+  "job_drain_timeout": 120,
+  "drain_seconds": 5
+}

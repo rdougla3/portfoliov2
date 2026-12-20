@@ -1,0 +1,13 @@
+.git
+.github
+.astro
+.wrangler
+node_modules
+dist
+public
+src
+cloudflare
+scripts
+services/collision-lab
+*.log
+.env*
