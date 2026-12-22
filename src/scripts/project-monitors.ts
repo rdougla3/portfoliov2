@@ -8,6 +8,34 @@ export function initProjectMonitors(): void {
 
     const loops: ManagedCanvasLoop[] = [];
 
+    const graph = grid.querySelector<HTMLCanvasElement>('[data-feed-canvas="sysgraph"]');
+    if (graph) {
+      const points = [[34, 55], [98, 32], [98, 78], [164, 20], [164, 55], [164, 90], [226, 40], [226, 72]];
+      const links = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 4], [2, 5], [3, 6], [4, 6], [4, 7], [5, 7]];
+      loops.push(new ManagedCanvasLoop(graph, (ctx, time) => {
+        ctx.fillStyle = '#030705';
+        ctx.fillRect(0, 0, graph.width, graph.height);
+        for (const [from, to] of links) {
+          const [x, y] = points[from];
+          const [u, v] = points[to];
+          ctx.strokeStyle = '#26845d';
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(u, v);
+          ctx.stroke();
+          const t = (time * 0.65 + from / 3) % 1;
+          ctx.fillStyle = '#a3ffcd';
+          ctx.fillRect(x + t * (u - x), y + t * (v - y), 2, 2);
+        }
+        points.forEach(([x, y], i) => {
+          ctx.fillStyle = i === 4 ? '#ffbd55' : '#57f8a1';
+          ctx.fillRect(x - 9, y - 4, 18, 8);
+          ctx.fillStyle = '#093122';
+          ctx.fillRect(x - 8, y - 3, 16, 6);
+        });
+      }));
+    }
+
     // 0. SME Research Agent Cyclic Graph Feed (SEARCH <-> SYNTH -> REPORT <-> VALIDATE)
     const agentCanvas = grid.querySelector<HTMLCanvasElement>('[data-feed-canvas="research-agent"]');
     const agentBadge = grid.querySelector<HTMLElement>('[data-feed-raf="research-agent"]');

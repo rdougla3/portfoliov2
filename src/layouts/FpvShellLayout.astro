@@ -20,7 +20,7 @@ const {
 ---
 
 <!doctype html>
-<html lang="en" data-vtx="hdzero">
+<html lang="en" data-vtx="bench">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -34,9 +34,8 @@ const {
           var params = new URLSearchParams(window.location.search);
           var urlMode = (params.get('vtx') || params.get('mode') || '').toLowerCase();
           var saved = localStorage.getItem('ross_fpv_vtx_mode');
-          var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           var valid = function (m) { return m === 'bench' || m === 'hdzero' || m === 'analog'; };
-          var mode = valid(urlMode) ? urlMode : valid(saved) ? saved : reduced ? 'bench' : 'hdzero';
+          var mode = valid(urlMode) ? urlMode : valid(saved) ? saved : 'bench';
           document.documentElement.dataset.vtx = mode;
         } catch (e) {}
       })();

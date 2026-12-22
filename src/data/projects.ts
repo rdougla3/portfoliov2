@@ -11,16 +11,22 @@ export const GAN_WEIGHTS_URL = `/assets/models/gan-generator-weights-${ganModel.
 
 export const PROJECTS: ProjectSummary[] = [
   {
-    slug: 'gan-mnist',
-    name: 'GAN MNIST Generator',
-    tech: 'PyTorch · JavaScript · neural networks',
-    desc: 'A trained generative adversarial network, reconstructed in the browser.',
+    slug: 'sysgraph',
+    name: 'SysGraph',
+    tech: 'TypeScript · WebGL2 · Tree-sitter · MCP',
+    desc: 'I built a VS Code extension that maps software architecture. Explore this portfolio and SysGraph itself.',
   },
   {
     slug: 'collision-lab',
     name: 'Collision Lab',
     tech: 'PyTorch · TypeScript · robot simulation',
     desc: 'Edit an arena, collect random walks, compare collision predictors, and use a trained model to steer toward goals.',
+  },
+  {
+    slug: 'gan-mnist',
+    name: 'GAN MNIST Generator',
+    tech: 'PyTorch · JavaScript · neural networks',
+    desc: 'A trained generative adversarial network, reconstructed in the browser.',
   },
   {
     slug: 'research-agent',

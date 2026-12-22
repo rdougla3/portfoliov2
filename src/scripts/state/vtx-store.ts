@@ -76,7 +76,6 @@ class FpvStore {
   private alertClearTimer: number | null = null;
 
   constructor() {
-    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let urlMode: VtxMode | null = null;
     let savedMode: VtxMode | null = null;
     if (typeof window !== 'undefined') {
@@ -93,7 +92,7 @@ class FpvStore {
       }
     }
 
-    const initialMode: VtxMode = urlMode ?? savedMode ?? (reduced ? 'bench' : 'hdzero');
+    const initialMode: VtxMode = urlMode ?? savedMode ?? 'bench';
     const initialChannel = typeof window !== 'undefined' ? channelForPath(window.location.pathname) : VTX_CHANNELS[0];
 
     this.state = {
