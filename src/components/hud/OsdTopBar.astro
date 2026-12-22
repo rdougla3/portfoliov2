@@ -26,10 +26,10 @@ const NAV_CHANNELS = VTX_CHANNELS.filter((ch) => ch.id !== 'R8');
 
     <div class="osd-controls" role="group" aria-label="VTX Link and Audio Synth Controls">
       <div class="vtx-switch" role="radiogroup" aria-label="VTX Signal Mode">
-        <button type="button" class="vtx-opt" data-set-vtx="bench" role="radio" aria-checked="false" title="Clean dark UI, minimal motion">
+        <button type="button" class="vtx-opt is-active" data-set-vtx="bench" role="radio" aria-checked="true" title="Clean dark UI, minimal motion">
           BENCH
         </button>
-        <button type="button" class="vtx-opt is-active" data-set-vtx="hdzero" role="radio" aria-checked="true" title="Crisp digital OSD + scanline sparkle bursts">
+        <button type="button" class="vtx-opt" data-set-vtx="hdzero" role="radio" aria-checked="false" title="Crisp digital OSD + scanline sparkle bursts">
           HDZERO
         </button>
         <button type="button" class="vtx-opt" data-set-vtx="analog" role="radio" aria-checked="false" title="Full 5.8GHz barrel warp, multipath tearing & CRT chroma">

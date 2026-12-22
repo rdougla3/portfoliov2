@@ -17,8 +17,7 @@ export interface ManagedCanvasOptions {
 /**
  * Runs a 2D canvas animation loop that automatically pauses via IntersectionObserver
  * when scrolled offscreen, when the browser tab is hidden, or when VTX mode is BENCH
- * (which auto-engages on first visit if OS prefers-reduced-motion is set, unless the user
- * explicitly flips the HUD switch to HDZERO or ANALOG).
+ * (the default mode for first-time visitors).
  */
 export class ManagedCanvasLoop {
   private canvas: HTMLCanvasElement;

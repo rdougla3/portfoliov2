@@ -10,6 +10,7 @@ let telemetryBound = false;
 
 const ROUTE_LABELS: Record<string, string> = {
   '/projects': 'Projects Directory',
+  '/projects/sysgraph': 'SysGraph',
   '/projects/research-agent': 'Research Verifier Agent',
   '/projects/collision-lab': 'Collision Lab',
   '/projects/gan-mnist': 'GAN MNIST Synthesizer',

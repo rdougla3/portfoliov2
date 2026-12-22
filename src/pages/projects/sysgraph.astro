@@ -1,0 +1,191 @@
+---
+import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
+---
+
+<FpvShellLayout title="SysGraph">
+  <a class="back" href="/projects/">← All projects</a>
+  <div class="page-heading" data-hud-reveal>
+    <p class="eyebrow">CAM 01 // VS CODE EXTENSION · TREE-SITTER · WEBGL2</p>
+    <h1 transition:name="proj-title-sysgraph">SysGraph</h1>
+    <p class="lead">
+      SysGraph is an IDE extension I built to show how code, microservices, and cloud infrastructure fit together.
+      It’s available on the Visual Studio Marketplace and Open VSX.
+    </p>
+  </div>
+
+  <graph-explorer>
+    <div class="hw-panel viewer" transition:name="proj-frame-sysgraph">
+      <div class="controls">
+        <label class="meta">Repository
+          <select>
+            <option value="portfolio">This portfolio</option>
+            <option value="sysgraph">SysGraph</option>
+          </select>
+        </label>
+        <span class="osd-badge">Read-only snapshot</span>
+        <button class="button" data-replay>Start tour</button>
+        <button class="expand" aria-label="Expand graph" title="Expand graph" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path class="out" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+            <path class="in" d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5" />
+          </svg>
+        </button>
+      </div>
+      <iframe title="SysGraph interactive architecture map" src="/sysgraph/?snapshot=portfolio&theme=dark&tour=auto"></iframe>
+    </div>
+  </graph-explorer>
+
+  <div class="actions">
+    <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=SysGraph.sysgraph-vscode">Install for VS Code ↗</a>
+    <a class="button" href="https://github.com/rdougla3/sysgraph">GitHub ↗</a>
+    <a class="button" href="https://open-vsx.org/extension/SysGraph/sysgraph-vscode">Open VSX ↗</a>
+  </div>
+</FpvShellLayout>
+
+<script>
+  class GraphExplorer extends HTMLElement {
+    private events = new AbortController();
+    private observer?: ResizeObserver;
+
+    disconnectedCallback() {
+      this.events.abort();
+      this.observer?.disconnect();
+    }
+
+    connectedCallback() {
+      this.events = new AbortController();
+      const { signal } = this.events;
+      const select = this.querySelector('select')!;
+      const frame = this.querySelector('iframe')!;
+      const toggle = this.querySelector<HTMLButtonElement>('.expand')!;
+      const back = document.querySelector<HTMLElement>('.back')!;
+      const header = document.querySelector<HTMLElement>('.osd-topbar')!;
+      const main = this.closest('main')!;
+      const updateInset = () => {
+        main.style.setProperty('--header-height', header.offsetHeight + 'px');
+        const top = Math.max(header.getBoundingClientRect().bottom, back.getBoundingClientRect().bottom);
+        this.style.setProperty('--viewer-top', top + 6 + 'px');
+      };
+      this.observer = new ResizeObserver(updateInset);
+      this.observer.observe(header);
+      this.observer.observe(back);
+      const setExpanded = (expanded: boolean) => {
+        updateInset();
+        this.toggleAttribute('expanded', expanded);
+        // Let the iframe's resize observer update the WebGL viewport before fitting.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (!this.isConnected || this.hasAttribute('expanded') !== expanded) return;
+          frame.contentDocument?.querySelector<HTMLButtonElement>('button[aria-label="Fit view"]')?.click();
+        }));
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.title = expanded ? 'Restore graph' : 'Expand graph';
+        toggle.setAttribute('aria-label', toggle.title);
+        for (const el of document.querySelectorAll<HTMLElement>('.page-heading, .actions, .site-footer')) {
+          el.inert = expanded;
+        }
+      };
+      toggle.onclick = () => setExpanded(!this.hasAttribute('expanded'));
+      const escape = (event: KeyboardEvent) => {
+        if (event.key === 'Escape' && !event.defaultPrevented && this.hasAttribute('expanded')) {
+          setExpanded(false);
+          toggle.focus({ preventScroll: true });
+        }
+      };
+      window.addEventListener('keydown', escape, { signal });
+      const bindFrame = () => frame.contentWindow?.addEventListener('keydown', escape, { signal });
+      frame.onload = bindFrame;
+      bindFrame();
+      const load = (tour: boolean) => {
+        const url = new URL('/sysgraph/', location.origin);
+        url.searchParams.set('snapshot', select.value);
+        url.searchParams.set('theme', 'dark');
+        if (tour) url.searchParams.set('tour', 'start');
+        frame.contentWindow!.location.replace(url.href);
+      };
+      select.onchange = () => load(false);
+      this.querySelector<HTMLButtonElement>('[data-replay]')!.onclick = () => {
+        load(true);
+        frame.scrollIntoView({ block: 'nearest' });
+      };
+    }
+  }
+  customElements.define('graph-explorer', GraphExplorer);
+</script>
+
+<style>
+  :global(body:has(graph-explorer)) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  :global(.fpv-viewport:has(graph-explorer)) {
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-block: calc(var(--header-height, 56px) + 14px) 12px;
+  }
+  :global(body:has(graph-explorer) .site-footer) {
+    width: 100%;
+    padding-block: 8px 30px;
+    row-gap: 4px;
+  }
+  :global(html:has(graph-explorer[expanded])) { overflow: hidden; }
+  :global(.fpv-viewport:has(graph-explorer[expanded])) { z-index: 30; }
+  .back { align-self: flex-start; margin: 0; }
+  .page-heading { padding: 6px 0 14px; }
+  p, .eyebrow { margin: 0; }
+  h1 { font-size: clamp(2rem, 5vh, 3.5rem); margin: 2px 0 6px; }
+  graph-explorer { display: block; position: relative; flex: 1 0 288px; }
+  .viewer {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  graph-explorer[expanded] .viewer {
+    position: fixed;
+    inset: var(--viewer-top) 12px 12px;
+    background: #09110e;
+    z-index: 1;
+  }
+  .controls, label { display: flex; align-items: center; gap: 10px; }
+  .controls { padding: 6px 14px; border-bottom: 1px solid var(--line); }
+  [data-replay] { margin-left: auto; padding: 7px 12px; }
+  select, .expand {
+    font: 0.85rem var(--font-mono);
+    color: var(--osd-white);
+    background: #091810;
+    border: 1px solid var(--line);
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  .expand { display: grid; place-items: center; padding: 7px; }
+  .expand:is(:hover, :focus-visible) { color: var(--phosphor); border-color: currentColor; }
+  .expand[aria-expanded="true"] .out, .expand[aria-expanded="false"] .in { display: none; }
+  iframe { display: block; width: 100%; flex: 1; min-height: 0; border: 0; }
+  .actions { margin: 12px 0 0; }
+  @media (max-height: 820px) and (min-width: 960px) {
+    .page-heading { display: grid; grid-template-columns: 32% 1fr; align-items: center; gap: 0 12px; }
+    .lead { grid-column: 2; grid-row: 1 / 3; font-size: 1rem; line-height: 1.45; }
+    .eyebrow { font-size: .63rem; letter-spacing: .06em; }
+  }
+  @media (max-width: 760px) {
+    :global(.fpv-viewport:has(graph-explorer)) { padding-block: calc(var(--header-height, 132px) + 6px) 6px; }
+    :global(body:has(graph-explorer) .site-footer) { gap: 2px 12px; font-size: .66rem; }
+    .eyebrow { display: none; }
+    .page-heading { padding: 2px 0 8px; }
+    h1 { font-size: 1.8rem; }
+    .controls { gap: 5px; padding: 6px; }
+    .osd-badge { display: none; }
+    label { font-size: 0; gap: 0; }
+    select, [data-replay] { font-size: .72rem; padding: 7px; }
+    .lead { font-size: .95rem; line-height: 1.4; }
+    .actions { gap: 4px; margin-top: 6px; }
+    .actions .button { font-size: .64rem; padding: 5px; min-height: 34px; }
+    graph-explorer[expanded] .viewer { inset-inline: 4px; bottom: 4px; }
+  }
+</style>
