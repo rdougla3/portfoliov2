@@ -48,7 +48,7 @@ flowchart TD
    - Changed `services/gateway` or `services/collision-lab` builds a candidate container while live traffic continues uninterrupted, verifies direct health, hot-reloads `portfolio-router`, verifies routed health, and stops/removes the superseded container.
    - Changed daemon scripts (`tooling/deployment/` or `services/daemon/`) sync atomically and trigger an orderly daemon restart.
 
-## Replicating the Backend on a Fresh Machine
+## Replicating the Backend
 
 The repository is self-contained (including the pre-compressed 22 MiB GAN weights archive verified against `gan-model.json` at build time). To run the shared backend stack locally on `127.0.0.1:8081`:
 
