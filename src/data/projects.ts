@@ -14,7 +14,7 @@ export const PROJECTS: ProjectSummary[] = [
     slug: 'sysgraph',
     name: 'SysGraph',
     tech: 'TypeScript · WebGL2 · Tree-sitter · MCP',
-    desc: 'I built a VS Code extension that maps software architecture. Explore this portfolio and SysGraph itself.',
+    desc: 'Interactive architecture maps of this portfolio and the SysGraph IDE extension itself.',
   },
   {
     slug: 'collision-lab',

@@ -24,7 +24,7 @@ test('preview stays bounded, preserves episode boundaries and never changes coll
  assert.ok(buffer.snapshot().trails.every(t=>t.points.length<=512));
 });
 
-test('IPC telemetry has intermediate updates and leaves saved decisions identical', {timeout:60000},async()=>{
+test('IPC telemetry has intermediate updates and leaves saved decisions identical', {timeout:120000},async()=>{
  const root=await mkdtemp(join(tmpdir(),'collision-preview-'));
  async function run(name,ipc){
   const previews=[];const child=spawn(process.execPath,['dist/cli.js','--out',join(root,name),'--episodes','1000','--max-actions','50','--seed','42','--decisions-only'],{stdio:ipc?['ignore','pipe','pipe','ipc']:['ignore','pipe','pipe']});

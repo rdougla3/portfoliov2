@@ -12,28 +12,42 @@ export function initProjectMonitors(): void {
     if (graph) {
       const points = [[34, 55], [98, 32], [98, 78], [164, 20], [164, 55], [164, 90], [226, 40], [226, 72]];
       const links = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 4], [2, 5], [3, 6], [4, 6], [4, 7], [5, 7]];
+      const edges = new Path2D();
+      for (const [from, to] of links) {
+        edges.moveTo(points[from][0], points[from][1]);
+        edges.lineTo(points[to][0], points[to][1]);
+      }
+      // One continuous path keeps the pulses in phase across the selected nodes.
+      const route = new Path2D();
+      route.moveTo(points[0][0], points[0][1]);
+      for (const i of [1, 4, 7]) route.lineTo(points[i][0], points[i][1]);
+      const phosphor = getComputedStyle(graph).getPropertyValue('--phosphor').trim();
+      const statusBadge = grid.querySelector<HTMLElement>('[data-feed-raf="sysgraph"]');
       loops.push(new ManagedCanvasLoop(graph, (ctx, time) => {
         ctx.fillStyle = '#030705';
         ctx.fillRect(0, 0, graph.width, graph.height);
-        for (const [from, to] of links) {
-          const [x, y] = points[from];
-          const [u, v] = points[to];
-          ctx.strokeStyle = '#26845d';
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(u, v);
-          ctx.stroke();
-          const t = (time * 0.65 + from / 3) % 1;
-          ctx.fillStyle = '#a3ffcd';
-          ctx.fillRect(x + t * (u - x), y + t * (v - y), 2, 2);
-        }
+        ctx.strokeStyle = '#26845d';
+        ctx.stroke(edges);
+
+        // Pixel rendition of SysGraph's 16 px highlight cycle at 42 px/s.
+        ctx.save();
+        ctx.strokeStyle = phosphor;
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 0.45;
+        ctx.stroke(route);
+        ctx.globalAlpha = 1;
+        ctx.setLineDash([9, 7]);
+        ctx.lineDashOffset = -(time * 42) % 16;
+        ctx.stroke(route);
+        ctx.restore();
+
         points.forEach(([x, y], i) => {
           ctx.fillStyle = i === 4 ? '#ffbd55' : '#57f8a1';
           ctx.fillRect(x - 9, y - 4, 18, 8);
           ctx.fillStyle = '#093122';
           ctx.fillRect(x - 8, y - 3, 16, 6);
         });
-      }));
+      }, { statusBadge }));
     }
 
     // 0. SME Research Agent Cyclic Graph Feed (SEARCH <-> SYNTH -> REPORT <-> VALIDATE)
