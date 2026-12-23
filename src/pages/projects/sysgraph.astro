@@ -59,16 +59,24 @@ import FpvShellLayout from '../../layouts/FpvShellLayout.astro';
       const frame = this.querySelector('iframe')!;
       const toggle = this.querySelector<HTMLButtonElement>('.expand')!;
       const back = document.querySelector<HTMLElement>('.back')!;
-      const header = document.querySelector<HTMLElement>('.osd-topbar')!;
       const main = this.closest('main')!;
+      let header: HTMLElement;
       const updateInset = () => {
         main.style.setProperty('--header-height', header.offsetHeight + 'px');
         const top = Math.max(header.getBoundingClientRect().bottom, back.getBoundingClientRect().bottom);
         this.style.setProperty('--viewer-top', top + 6 + 'px');
       };
       this.observer = new ResizeObserver(updateInset);
-      this.observer.observe(header);
-      this.observer.observe(back);
+      // Astro restores the persistent top bar after the new page's elements connect.
+      const bindHeader = () => {
+        header = document.querySelector<HTMLElement>('.osd-topbar')!;
+        this.observer?.disconnect();
+        this.observer?.observe(header);
+        this.observer?.observe(back);
+        updateInset();
+      };
+      document.addEventListener('astro:after-swap', bindHeader, { signal });
+      bindHeader();
       const setExpanded = (expanded: boolean) => {
         updateInset();
         this.toggleAttribute('expanded', expanded);
