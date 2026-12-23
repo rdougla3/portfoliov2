@@ -8,33 +8,30 @@ interface Props {
 const { projects = PROJECTS } = Astro.props;
 const isOddCount = projects.length % 2 === 1;
 
-const camSpecs: Record<string, { cam: string; w: number; h: number; badge: string }> = {
-  sysgraph: { cam: 'CAM 01 · SYS_GRAPH', w: 260, h: 110, badge: 'VS CODE' },
-  'research-agent': { cam: 'CAM 04 · SME_GRAPH', w: 260, h: 110, badge: 'LIVE AGENT' },
-  'collision-lab': { cam: 'CAM 02 · LIDAR_ARENA', w: 220, h: 96, badge: 'PYTORCH + TS' },
-  'gan-mnist': { cam: 'CAM 03 · GAN_LATENT', w: 28, h: 28, badge: '2.45M PARAMS' },
-  'binary-fuzzer': { cam: 'CAM 05 · XOR_FUZZER', w: 180, h: 86, badge: 'CRASH HUNTER' },
-  steganography: { cam: 'CAM 06 · LSB_XRAY', w: 190, h: 90, badge: '6-BIT / PX' },
+const camSpecs: Record<string, { label: string; w: number; h: number }> = {
+  sysgraph: { label: 'SYS_GRAPH', w: 260, h: 110 },
+  'research-agent': { label: 'SME_GRAPH', w: 260, h: 110 },
+  'collision-lab': { label: 'LIDAR_ARENA', w: 220, h: 96 },
+  'gan-mnist': { label: 'GAN_LATENT', w: 28, h: 28 },
+  'binary-fuzzer': { label: 'XOR_FUZZER', w: 180, h: 86 },
+  steganography: { label: 'LSB_XRAY', w: 190, h: 90 },
 };
 ---
 
 <div class="dvr-matrix" data-dvr-matrix data-odd={isOddCount ? 'true' : 'false'}>
   {projects.map((p, idx) => {
-    const spec = camSpecs[p.slug] ?? { cam: `CAM 0${idx + 1} · MODULE`, w: 180, h: 90, badge: 'INTERACTIVE' };
+    const spec = camSpecs[p.slug] ?? { label: 'MODULE', w: 180, h: 90 };
     return (
       <a href={`/projects/${p.slug}/`} class="dvr-card" data-tilt-card data-hud-reveal>
         <div class="dvr-screen" transition:name={`proj-frame-${p.slug}`}>
           <canvas width={spec.w} height={spec.h} data-feed-canvas={p.slug} aria-hidden="true"></canvas>
-          <span class="osd-text dvr-cam-label">{spec.cam}</span>
-          <span class="osd-mono dvr-index">CH·0{idx + 1}</span>
-          <span class="osd-mono dvr-raf-badge" data-feed-raf={p.slug}>{spec.badge}</span>
+          <span class="osd-text dvr-cam-label">{spec.label}</span>
+          <span class="osd-mono dvr-index">CAM {String(idx + 1).padStart(2, '0')}</span>
+          <span class="osd-mono dvr-raf-badge" data-feed-raf={p.slug}>RAF: STANDBY</span>
         </div>
 
         <div class="dvr-body">
-          <div class="dvr-meta-row">
-            <span class="meta">{p.tech}</span>
-            <span class="dvr-arrow" aria-hidden="true">↗</span>
-          </div>
+          <span class="meta">{p.tech}</span>
           <h2 transition:name={`proj-title-${p.slug}`}>{p.name}</h2>
           <p>{p.desc}</p>
         </div>
@@ -151,27 +148,19 @@ const camSpecs: Record<string, { cam: string; w: number; h: number; badge: strin
     gap: 6px;
   }
 
-  .dvr-meta-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .dvr-meta-row .meta {
+  .dvr-body .meta {
     color: var(--phosphor);
     font-size: 0.72rem;
   }
 
-  .dvr-arrow {
-    font-family: var(--font-mono);
-    font-size: 1.15rem;
-    color: var(--phosphor);
-    transition: transform 150ms ease;
+  /* Keep the shared corner brackets still in Bench, even after a mode switch. */
+  :global(html[data-vtx='bench']) .dvr-card :global(.tilt-reticle) {
+    opacity: 0 !important;
+    transform: none !important;
   }
 
-  .dvr-card:hover .dvr-arrow {
-    transform: translate(3px, -3px);
+  :global(html[data-vtx='bench']) .dvr-card:is(:hover, :focus-visible) :global(.tilt-reticle) {
+    opacity: 1 !important;
   }
 
   .dvr-body h2 {
