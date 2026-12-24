@@ -1,3 +1,4 @@
+import doubleChevron from '../../icons/double-chevron.svg?raw';
 import type {
   ClaimVerification,
   FinalReport,
@@ -155,7 +156,7 @@ export function initResearchWorkbench(): void {
       card.className = 'ra-src-card';
       const safeUrl = safeHttpUrl(src.url);
       const titleHtml = safeUrl
-        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.title)} ↗</a>`
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.title)} ${doubleChevron}</a>`
         : escapeHtml(src.title);
       const excerptsHtml =
         syn && syn.key_excerpts.length > 0
@@ -221,7 +222,7 @@ export function initResearchWorkbench(): void {
       const refHtml = escapeHtml(c.reference).replace(/\*([^*]+)\*/g, '<em>$1</em>');
       const safeUrl = safeHttpUrl(c.source_url);
       const linkHtml = safeUrl
-        ? ` <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Source ↗</a>`
+        ? ` <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Source ${doubleChevron}</a>`
         : '';
       li.innerHTML = `<span class="osd-mono cite-num">[${c.citation_id}]</span> <span>${refHtml}${linkHtml}</span>`;
       citationsList.appendChild(li);
