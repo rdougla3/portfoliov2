@@ -282,6 +282,34 @@ code, pre, .mono {
   color: var(--crit);
 }
 
+.double-chevron {
+  width: 13px;
+  height: 13px;
+  vertical-align: -0.12em;
+  flex: none;
+  color: var(--phosphor);
+}
+
+.button .double-chevron {
+  width: 16px;
+  height: 16px;
+}
+
+.button.primary .double-chevron,
+a:is(:hover, :focus-visible) .double-chevron {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-vtx='bench']) .double-chevron {
+    transition: transform 150ms ease;
+  }
+
+  html:not([data-vtx='bench']) a:is(:hover, :focus-visible) .double-chevron {
+    transform: translate(2px, -2px);
+  }
+}
+
 /* Tactile Mechanical Buttons (.button kept compatible with legacy demo JS) */
 button,
 .button,

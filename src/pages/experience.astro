@@ -1,4 +1,5 @@
 ---
+import DoubleChevron from '../icons/double-chevron.svg';
 import YAML from 'yaml';
 import FpvShellLayout from '../layouts/FpvShellLayout.astro';
 import rawResume from '../data/resume.yml?raw';
@@ -47,8 +48,8 @@ const telHref = resume.phone ? `tel:${resume.phone.replace(/[\s()-]/g, '')}` : '
       </div>
       <p class="exp-summary-lead">{resume.summary}</p>
       <div class="exp-contact-chips osd-mono">
-        {resume.email && <a href={`mailto:${resume.email}`}>{resume.email} ↗</a>}
-        <a href="https://github.com/rdougla3">github.com/rdougla3 ↗</a>
+        {resume.email && <a href={`mailto:${resume.email}`}>{resume.email} <DoubleChevron /></a>}
+        <a href="https://github.com/rdougla3">github.com/rdougla3 <DoubleChevron /></a>
         <span>NOTE: Save ATS PDF exports a clean white 8.5×11&quot; print sheet (disable browser headers/footers).</span>
       </div>
     </section>
